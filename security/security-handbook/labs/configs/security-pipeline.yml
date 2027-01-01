@@ -1,0 +1,21 @@
+# .github/workflows/security.yml হিসেবে রাখুন
+name: security
+on:
+  pull_request:
+  push: { branches: [main] }
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      # Production-এ tag-এর বদলে পুরো commit SHA দিয়ে pin করুন
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Secret scan
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact
+      - name: Code scan (SAST)
+        run: |
+          pipx run semgrep scan --config p/default --error .
+      - name: Dependency and config scan
+        run: docker run --rm -v "$PWD:/repo" aquasec/trivy:latest fs --scanners vuln,misconfig --severity HIGH,CRITICAL --exit-code 1 /repo

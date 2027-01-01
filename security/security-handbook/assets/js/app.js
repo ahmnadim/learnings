@@ -1,7 +1,7 @@
 (function () {
   const HB = window.HB, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const KEY = 'security-handbook-v1';
-  const blank = { done: {}, quiz: {}, bm: {}, known: {}, last: '', theme: '', fs: 17 };
+  const blank = { done: {}, quiz: {}, bm: {}, known: {}, iv: {}, skill: {}, last: '', theme: '', fs: 17 };
   let st; try { st = Object.assign({}, blank, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = { ...blank }; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
   const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
@@ -13,7 +13,9 @@
   const words = q => norm(q).split(/\s+/).filter(Boolean).map(w => AL[w] || w);
   const plain = h => { const d = new DOMParser().parseFromString(h, 'text/html'); return d.body.textContent.replace(/\s+/g, ' ').trim(); };
   const C = HB.chapters, G = HB.glossary.slice().sort((a, b) => a.t.localeCompare(b.t, 'en', { sensitivity: 'base' }));
-  C.forEach((c, i) => c.n = i + 1);
+  // পড়ার সময় লেখার পরিমাণ থেকে হিসাব হয়, lab-এর সময় আলাদা
+  C.forEach((c, i) => { c.n = i + 1; c.iv = c.iv || []; c.min = Math.max(4, Math.round(plain(c.body).split(' ').length / 120)); c.labs = (c.body.match(/class="box lab"/g) || []).length; });
+  const IV = C.flatMap(c => c.iv.map((q, i) => ({ q: q[0], a: q[1], c, k: c.id + '-' + i })));
   const byId = Object.fromEntries(C.map(c => [c.id, c]));
   const shuffle = a => { for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1));[a[k], a[r]] = [a[r], a[k]]; } return a; };
   const main = $('#main'), side = $('#side');
@@ -37,23 +39,23 @@
 
   function sidebar(cur) {
     side.innerHTML = `<div class="sprog"><span>অগ্রগতি</span><b>${bn(doneN())}/${bn(C.length)} · ${bn(pct())}%</b>${bar(pct())}</div>
-      <nav aria-label="সূচিপত্র"><a href="#/" class="${cur === 'home' ? 'on' : ''}">🏠 শুরু</a><a href="#/map" class="${cur === 'map' ? 'on' : ''}">🖥️ XDR menu মানচিত্র</a><a href="#/glossary" class="${cur === 'glossary' ? 'on' : ''}">📖 শব্দকোষ</a><a href="#/cards" class="${cur === 'cards' ? 'on' : ''}">🃏 Flashcard</a>
+      <nav aria-label="সূচিপত্র"><a href="#/" class="${cur === 'home' ? 'on' : ''}">🏠 শুরু</a><a href="#/map" class="${cur === 'map' ? 'on' : ''}">🖥️ XDR menu মানচিত্র</a><a href="#/glossary" class="${cur === 'glossary' ? 'on' : ''}">📖 শব্দকোষ</a><a href="#/cards" class="${cur === 'cards' ? 'on' : ''}">🃏 Flashcard</a><a href="#/interview" class="${cur === 'interview' ? 'on' : ''}">🎤 Interview প্রশ্ন</a><a href="#/ready" class="${cur === 'ready' ? 'on' : ''}">✅ আমি কি ready?</a>
       ${HB.parts.map((p, i) => `<div class="pt">${p.t}</div>` + C.filter(c => c.part === i + 1).map(c =>
       `<a href="#/ch/${c.id}" class="${cur === c.id ? 'on' : ''} ${st.done[c.id] ? 'done' : ''}"><span class="tick" aria-label="${st.done[c.id] ? 'শেষ' : 'বাকি'}">${st.done[c.id] ? '✓' : bn(c.n)}</span>${c.title}${st.bm[c.id] ? ' <small>🔖</small>' : ''}</a>`).join('')).join('')}</nav>`;
     const on = $('a.on', side); if (on && on.offsetTop > side.clientHeight - 80) side.scrollTop = on.offsetTop - 200;
   }
 
   /* ---------- pages ---------- */
-  const row = c => `<a class="crow ${st.done[c.id] ? 'done' : ''}" href="#/ch/${c.id}"><span class="tick">${st.done[c.id] ? '✓' : bn(c.n)}</span><span><b>${c.title}</b><small>${c.en} · ${bn(c.min)} মিনিট${st.quiz[c.id] != null ? ` · quiz ${bn(st.quiz[c.id])}/${bn(c.quiz.length)}` : ''}</small></span>${st.bm[c.id] ? '🔖' : ''}</a>`;
+  const row = c => `<a class="crow ${st.done[c.id] ? 'done' : ''}" href="#/ch/${c.id}"><span class="tick">${st.done[c.id] ? '✓' : bn(c.n)}</span><span><b>${c.title}</b><small>${c.en} · পড়া ${bn(c.min)} মিনিট${c.labs ? ` · 🧪 ${bn(c.labs)}টা lab` : ''}${st.quiz[c.id] != null ? ` · quiz ${bn(st.quiz[c.id])}/${bn(c.quiz.length)}` : ''}</small></span>${st.bm[c.id] ? '🔖' : ''}</a>`;
 
   function home() {
     const next = (byId[st.last] && !st.done[st.last]) ? byId[st.last] : C.find(c => !st.done[c.id]);
     const mins = C.filter(c => !st.done[c.id]).reduce((a, c) => a + c.min, 0), bms = C.filter(c => st.bm[c.id]);
     const qd = C.filter(c => st.quiz[c.id] != null), qs = qd.reduce((a, c) => a + st.quiz[c.id], 0), qt = qd.reduce((a, c) => a + c.quiz.length, 0);
-    main.innerHTML = `<h1>সিকিউরিটি হ্যান্ডবুক</h1><p class="lead">একদম শূন্য থেকে cybersecurity শেখার বই। সহজ বাংলা, রোজকার জীবনের উদাহরণ, ছবি আর ছোট quiz। আগে থেকে কিছু জানা লাগবে না।</p>
-      <section class="card prog"><div><b class="big">${bn(pct())}%</b> শেষ <span class="mut">· ${bn(doneN())}/${bn(C.length)} অধ্যায় · বাকি প্রায় ${bn(Math.round(mins / 60 * 10) / 10)} ঘণ্টা${qt ? ` · quiz ${bn(qs)}/${bn(qt)}` : ''}</span></div>${bar(pct())}
+    main.innerHTML = `<h1>সিকিউরিটি হ্যান্ডবুক</h1><p class="lead">একদম শূন্য থেকে cybersecurity শেখার বই। সহজ বাংলা, রোজকার জীবনের উদাহরণ, ছবি, lab আর quiz। আগে থেকে কিছু জানা লাগবে না, আর শেষে junior Security Engineer পদে আবেদন করার মতো কাজ হাতে থাকবে।</p>
+      <section class="card prog"><div><b class="big">${bn(pct())}%</b> শেষ <span class="mut">· ${bn(doneN())}/${bn(C.length)} অধ্যায় · পড়া বাকি প্রায় ${bn(Math.round(mins / 60 * 10) / 10)} ঘণ্টা, সাথে ${bn(C.filter(c => !st.done[c.id]).reduce((a, c) => a + c.labs, 0))}টা lab${qt ? ` · quiz ${bn(qs)}/${bn(qt)}` : ''}</span></div>${bar(pct())}
       ${next ? `<a class="btn pri" href="#/ch/${next.id}">${doneN() || st.last ? 'যেখানে ছিলেন, সেখান থেকে' : 'প্রথম অধ্যায় শুরু করুন'}: ${bn(next.n)}. ${next.title}</a>` : '<p>🎉 পুরো বই শেষ! এখন flashcard দিয়ে ঝালাই করুন।</p>'}</section>
-      <section class="card"><h2>কীভাবে পড়বেন</h2><ol><li>অধ্যায়গুলো ক্রম মেনে পড়ুন। প্রতিদিন ১টা করলে ৫ সপ্তাহে শেষ।</li><li>পড়া শেষে নিচের quiz দিন, তারপর “শেষ করেছি” চাপুন। অগ্রগতি এই browser-এ জমা থাকে।</li><li>কোনো শব্দ না বুঝলে <kbd>Ctrl</kbd>+<kbd>K</kbd> চেপে খুঁজুন।</li><li>কাজের সময় dashboard-এ কিছু দেখে আটকে গেলে <a href="#/map">XDR menu মানচিত্র</a> খুলুন।</li></ol></section>
+      <section class="card"><h2>কীভাবে পড়বেন</h2><ol><li><b>প্রথমবার:</b> ভাগ ১ থেকে ৬ পড়ুন, “🔧 Engineer level” অংশ বাদ দিয়ে। পুরো ছবিটা মাথায় আসবে।</li><li><b>দ্বিতীয়বার:</b> ভাগ ৭ পড়ুন, তারপর আগের অধ্যায়গুলোর Engineer level আর lab নিজে করুন।</li><li><b>শেষে:</b> ভাগ ৮-এর project বানান, <a href="#/interview">interview প্রশ্ন</a> অনুশীলন করুন, আর <a href="#/ready">আমি কি ready?</a> পাতায় নিজেকে মাপুন।</li><li>পড়া শেষে নিচের quiz দিন, তারপর “শেষ করেছি” চাপুন। অগ্রগতি এই browser-এ জমা থাকে।</li><li>কোনো শব্দ না বুঝলে <kbd>Ctrl</kbd>+<kbd>K</kbd> চেপে খুঁজুন।</li><li>কাজের সময় dashboard-এ কিছু দেখে আটকে গেলে <a href="#/map">XDR menu মানচিত্র</a> খুলুন।</li></ol></section>
       ${bms.length ? `<h2>🔖 Bookmark</h2>${bms.map(row).join('')}` : ''}
       ${HB.parts.map((p, i) => { const cs = C.filter(c => c.part === i + 1), d = cs.filter(c => st.done[c.id]).length; return `<h2>${p.t} <small class="mut">${bn(d)}/${bn(cs.length)}</small></h2><p class="mut">${p.d}</p>${cs.map(row).join('')}`; }).join('')}
       <section class="card small"><b>অগ্রগতির backup</b><p class="mut">অগ্রগতি শুধু এই browser-এ থাকে। অন্য computer-এ নিতে চাইলে file নামিয়ে সেখানে import করুন।</p><button class="btn" id="exp">Export</button> <label class="btn">Import<input type="file" id="imp" accept="application/json" hidden></label> <button class="btn" id="rst">সব মুছে নতুন করে শুরু</button></section>`;
@@ -61,22 +63,23 @@
     $('#imp').onchange = async e => {
       try {
         const o = JSON.parse(await e.target.files[0].text()), keep = {};
-        ['done', 'quiz', 'bm', 'known'].forEach(k => { keep[k] = {}; if (o[k] && typeof o[k] === 'object') for (const x in o[k]) if (typeof o[k][x] === 'number' || typeof o[k][x] === 'boolean') keep[k][x] = o[k][x]; });
+        ['done', 'quiz', 'bm', 'known', 'iv', 'skill'].forEach(k => { keep[k] = {}; if (o[k] && typeof o[k] === 'object') for (const x in o[k]) if (typeof o[k][x] === 'number' || typeof o[k][x] === 'boolean') keep[k][x] = o[k][x]; });
         st = { ...st, ...keep, last: byId[o.last] ? o.last : '' }; save(); route();
       } catch (x) { alert('File টা পড়া গেল না। Export করা JSON file দিন।'); }
     };
-    $('#rst').onclick = () => { if (confirm('সব অগ্রগতি, quiz আর bookmark মুছে যাবে। নিশ্চিত?')) { st = { ...blank, done: {}, quiz: {}, bm: {}, known: {}, theme: st.theme, fs: st.fs }; save(); route(); } };
+    $('#rst').onclick = () => { if (confirm('সব অগ্রগতি, quiz আর bookmark মুছে যাবে। নিশ্চিত?')) { st = { ...blank, done: {}, quiz: {}, bm: {}, known: {}, iv: {}, skill: {}, theme: st.theme, fs: st.fs }; save(); route(); } };
   }
 
   function chapter(c, sec) {
     st.last = c.id; save();
     const terms = G.filter(g => g.ch === c.id), prev = C[c.n - 2], next = C[c.n];
     main.innerHTML = `<article><div class="crumb">${HB.parts[c.part - 1].t} · অধ্যায় ${bn(c.n)}</div><h1>${c.title}</h1>
-      <div class="meta"><span>${c.en}</span><span>⏱ ${bn(c.min)} মিনিট</span><button class="link" id="bm" aria-pressed="${!!st.bm[c.id]}">${st.bm[c.id] ? '🔖 Bookmark করা আছে' : '🔖 Bookmark'}</button><button class="link" id="pr">🖨 Print</button></div>
+      <div class="meta"><span>${c.en}</span><span>⏱ পড়া ${bn(c.min)} মিনিট</span>${c.labs ? `<span>🧪 ${bn(c.labs)}টা lab</span>` : ''}<button class="link" id="bm" aria-pressed="${!!st.bm[c.id]}">${st.bm[c.id] ? '🔖 Bookmark করা আছে' : '🔖 Bookmark'}</button><button class="link" id="pr">🖨 Print</button></div>
       <div class="goals"><b>এই অধ্যায় শেষে আপনি পারবেন</b><ul>${c.goals.map(g => `<li>${g}</li>`).join('')}</ul></div>
       <div id="toc"></div><div class="body">${c.body}</div>
       <section class="sum"><h2>এক নজরে</h2><ul>${c.sum.map(s => `<li>${s}</li>`).join('')}</ul></section>
       ${terms.length ? `<section><h2>এই অধ্যায়ের শব্দ</h2><div class="chips">${terms.map(t => `<button class="chip" data-t="${esc(t.t)}">${t.t}</button>`).join('')}</div><div id="tdef" aria-live="polite"></div></section>` : ''}
+      ${c.iv.length ? `<section class="ivs"><h2>Interview-এ যা জিজ্ঞেস করে</h2><p class="mut">আগে মুখে উত্তর দিন, তারপর খুলে মেলান।</p>${c.iv.map(q => `<details class="iv"><summary>${q[0]}</summary><div>${q[1]}</div></details>`).join('')}</section>` : ''}
       <section class="quiz"><h2>ছোট Quiz</h2>${c.quiz.map((q, i) => `<fieldset data-q="${i}"><legend>${bn(i + 1)}. ${q.q}</legend>${shuffle(q.o.map((o, j) => `<button class="opt" data-o="${j}">${o}</button>`)).join('')}<p class="why" aria-live="polite"></p></fieldset>`).join('')}<p id="qres" aria-live="polite"></p></section>
       <div class="fin"><button class="btn pri" id="dn"></button></div>
       <nav class="pn">${prev ? `<a href="#/ch/${prev.id}">← ${prev.title}</a>` : '<span></span>'}${next ? `<a href="#/ch/${next.id}">${next.title} →</a>` : '<a href="#/cards">Flashcard দিয়ে ঝালাই →</a>'}</nav></article>`;
@@ -135,6 +138,39 @@
     main.innerHTML = `<h1>XDR menu মানচিত্র</h1><p class="lead">একটা XDR platform-এর menu-তে সাধারণত যা যা থাকে, তার সহজ মানে। কাজের সময় এই পাতাটা পাশে খুলে রাখুন।</p>${HB.map.map(s => `<h2>${s.t}</h2><p class="mut">${s.d}</p>` + tbl(['Menu', 'সহজ মানে', 'প্রথমে কী দেখবেন', 'পড়ুন'], s.r.map(r => [`<b>${r[0]}</b>`, r[1], r[2], `<a href="#/ch/${r[3]}">অধ্যায় ${bn(byId[r[3]].n)}</a>`]))).join('')}`;
   }
 
+  function interview() {
+    main.innerHTML = `<h1>Interview প্রশ্ন</h1><p class="lead">${bn(IV.length)}টা প্রশ্ন, পুরো বই থেকে। আগে জোরে বলে উত্তর দিন, তারপর খুলে মেলান। উত্তর মুখস্থ নয়, নিজের ভাষায় আর নিজের lab-এর উদাহরণ দিয়ে বলুন।</p>
+      <div class="filt"><input id="iq" type="search" placeholder="প্রশ্নে খুঁজুন…" aria-label="প্রশ্ন খুঁজুন"><select id="ip" aria-label="ভাগ"><option value="">সব ভাগ</option>${HB.parts.map((p, i) => `<option value="${i + 1}">${p.t}</option>`).join('')}</select><label><input type="checkbox" id="io"> শুধু যেগুলো পারি না</label><button class="btn" id="ir">🎲 এলোমেলো ৫টা</button></div><p class="mut" id="in" aria-live="polite"></p><div id="il"></div>`;
+    const draw = pick => {
+      const q = words($('#iq').value).join(' '), p = +$('#ip').value, o = $('#io').checked;
+      let r = IV.filter(x => (!p || x.c.part === p) && (!o || !st.iv[x.k]) && (!q || norm(plain(x.q + ' ' + x.a)).includes(q)));
+      if (pick) r = shuffle(r.slice()).slice(0, 5);
+      const cnt = () => $('#in').textContent = `দেখাচ্ছে ${bn(r.length)}টা · পারি ${bn(IV.filter(x => st.iv[x.k]).length)}/${bn(IV.length)}`; cnt();
+      $('#il').innerHTML = r.map(x => `<details class="iv"><summary>${x.q}</summary><div>${x.a}<p class="tf"><label><input type="checkbox" data-k="${x.k}" ${st.iv[x.k] ? 'checked' : ''}> এটা পারি</label><a href="#/ch/${x.c.id}">অধ্যায় ${bn(x.c.n)}: ${x.c.title}</a></p></div></details>`).join('') || '<p>কিছু পাওয়া গেল না।</p>';
+      $$('#il [data-k]').forEach(b => b.onchange = () => { b.checked ? st.iv[b.dataset.k] = true : delete st.iv[b.dataset.k]; save(); cnt(); });
+    };
+    $('#iq').oninput = () => draw(); $('#ip').onchange = () => draw(); $('#io').onchange = () => draw(); $('#ir').onclick = () => draw(true); draw();
+  }
+
+  function ready() {
+    const all = HB.ready.flatMap((a, i) => a.s.map((x, j) => ({ k: i + '-' + j, must: x[2] })));
+    main.innerHTML = `<h1>আমি কি ready?</h1><p class="lead">প্রতিটা লাইনে নিজেকে জিজ্ঞেস করুন: “এটা কি বই না দেখে করে দেখাতে পারি?” পারলে তবেই টিক দিন।</p><section class="card prog" id="rs"></section>
+      ${HB.ready.map((a, i) => `<h2>${a.t} <small class="mut" id="rn${i}"></small></h2><p class="mut">${a.d}</p>${a.s.map((x, j) => `<div class="sk"><label><input type="checkbox" data-k="${i}-${j}" ${st.skill[i + '-' + j] ? 'checked' : ''}> <span>${x[0]} ${x[2] ? '<span class="tag x">দরকারি</span>' : '<span class="tag">বাড়তি</span>'}</span></label><a href="#/ch/${x[1]}">অধ্যায় ${bn(byId[x[1]].n)}</a></div>`).join('')}`).join('')}`;
+    const calc = () => {
+      const m = all.filter(x => x.must), d = m.filter(x => st.skill[x.k]).length, e = all.filter(x => !x.must && st.skill[x.k]).length, p = Math.round(d / m.length * 100);
+      $('#rs').innerHTML = `<b class="big">${bn(p)}%</b> দরকারি দক্ষতা <span class="mut">· ${bn(d)}/${bn(m.length)} · বাড়তি ${bn(e)}</span>${bar(p)}<p>${p >= 70 ? '<b>আবেদন শুরু করুন।</b> ১০০% হওয়ার অপেক্ষা করবেন না; বাকিটা আবেদনের পাশাপাশি শিখুন।' : p >= 40 ? '<b>অর্ধেক পথে।</b> ২টা project শেষ করুন, আর internship বা SOC Analyst পদে আবেদন শুরু করতে পারেন।' : '<b>ভিত্তি তৈরি করুন।</b> যেটা “দরকারি” কিন্তু খালি, সেই অধ্যায়ের lab আগে করুন।'}</p><p class="mut small">এটা নিজেকে মাপার হাতিয়ার, চাকরির নিশ্চয়তা নয়।</p>`;
+      HB.ready.forEach((a, i) => $('#rn' + i).textContent = `${bn(a.s.filter((x, j) => st.skill[i + '-' + j]).length)}/${bn(a.s.length)}`);
+    };
+    $$('.sk [data-k]').forEach(b => b.onchange = () => { b.checked ? st.skill[b.dataset.k] = true : delete st.skill[b.dataset.k]; save(); calc(); }); calc();
+  }
+
+  main.addEventListener('click', async e => {
+    const b = e.target.closest('.cp'); if (!b) return;
+    const t = $('pre', b.closest('.code')).textContent;
+    try { await navigator.clipboard.writeText(t); } catch (x) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
+    b.textContent = '✓ Copied'; setTimeout(() => b.textContent = 'Copy', 1500);
+  });
+
   /* ---------- search ---------- */
   let idx; const buildIdx = () => {
     idx = [];
@@ -142,6 +178,7 @@
       idx.push({ k: 'অধ্যায়', t: `${bn(c.n)}. ${c.title}`, s: c.en + ' ' + plain(c.goals.join(' ')), u: `#/ch/${c.id}`, w: 6 });
       const parts = c.body.split(/<h2>/); parts.forEach((p, i) => { const m = i ? p.split('</h2>') : ['', p]; idx.push({ k: c.title, t: i ? plain(m[0]) : c.title, s: plain(m.slice(1).join(' ')), u: `#/ch/${c.id}${i ? '/' + (i - 1) : ''}`, w: 2 }); });
     });
+    IV.forEach(x => idx.push({ k: 'Interview প্রশ্ন', t: plain(x.q), s: plain(x.a), u: `#/ch/${x.c.id}`, w: 1 }));
     G.forEach(g => idx.push({ k: 'শব্দকোষ', t: g.t + (g.f ? ` (${g.f})` : ''), s: plain(g.d + ' ' + (g.e || '')), u: `#/glossary/${encodeURIComponent(g.t)}`, w: 8 }));
     idx.forEach(x => { x.nt = norm(x.t); x.ns = norm(x.s); });
   };
@@ -167,7 +204,7 @@
     scrollTo(0, 0);
     if (p === 'ch' && byId[a]) { cur = a; title = byId[a].title; chapter(byId[a], b); }
     else if (p === 'glossary') { glossary(a ? decodeURIComponent(a) : ''); title = 'শব্দকোষ'; }
-    else if (p === 'cards') { cards(); title = 'Flashcard'; } else if (p === 'map') { map(); title = 'XDR মানচিত্র'; } else { cur = 'home'; home(); }
+    else if (p === 'cards') { cards(); title = 'Flashcard'; } else if (p === 'map') { map(); title = 'XDR মানচিত্র'; } else if (p === 'interview') { interview(); title = 'Interview প্রশ্ন'; } else if (p === 'ready') { ready(); title = 'আমি কি ready?'; } else { cur = 'home'; home(); }
     document.title = (title ? title + ' · ' : '') + 'সিকিউরিটি হ্যান্ডবুক'; sidebar(cur);
   }
   $('#menu').onclick = () => { const o = document.body.classList.toggle('nav'); $('#menu').setAttribute('aria-expanded', o); }; $('#shade').onclick = () => document.body.classList.remove('nav');

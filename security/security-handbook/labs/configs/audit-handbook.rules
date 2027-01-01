@@ -1,0 +1,11 @@
+## /etc/audit/rules.d/handbook.rules  (load: sudo augenrules --load)
+## কে user, sudo, ssh বা cron-এর file বদলাল
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/sudoers -p wa -k sudo_change
+-w /etc/sudoers.d/ -p wa -k sudo_change
+-w /etc/ssh/sshd_config -p wa -k ssh_change
+-w /etc/cron.d/ -p wa -k cron_change
+-w /etc/systemd/system/ -p wa -k service_change
+## সাধারণ user root হিসেবে যা চালায়
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k root_cmd

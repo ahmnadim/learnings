@@ -1,0 +1,19 @@
+title: AWS Console Login Without MFA
+id: 929a87e9-5a88-5bf8-b43e-43ed64160dc4
+status: experimental
+description: শেখার জন্য লেখা rule। Production-এ দেওয়ার আগে নিজের log দিয়ে test করুন।
+tags:
+    - attack.initial-access
+    - attack.t1078.004
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventName: 'ConsoleLogin'
+        responseElements.ConsoleLogin: 'Success'
+        additionalEventData.MFAUsed: 'No'
+    condition: selection
+falsepositives:
+    - SSO দিয়ে login হলে MFA অন্য জায়গায় হয়
+level: medium

@@ -4,3 +4,6 @@ Thumbs.db
 .env
 node_modules/
 .claude/
+# labs/make_data.py দিয়ে তৈরি হয়
+security/security-handbook/labs/data/
+__pycache__/

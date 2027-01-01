@@ -122,8 +122,8 @@ body: `
 <p>এতদূর এসেছেন, দারুণ! এখন পড়া থেকে <b>করা</b>-য় যাওয়ার পালা। Security শেখা সাঁতারের মতো, বই পড়ে শুরু হয়, পানিতে নামলে শেখা হয়।</p>
 <h2>৯০ দিনের পরিকল্পনা</h2>
 ${tbl(['সময়', 'কী করবেন', 'প্রমাণ যে শিখেছেন'], [
-  ['<b>দিন ১-৩৫</b>', 'এই বই, দিনে এক অধ্যায় + quiz। সাথে ১০টা flashcard', 'সব quiz-এ অন্তত ২/৩'],
-  ['<b>দিন ৩৬-৫০</b>', 'Linux command line আর network (Wireshark দিয়ে নিজের traffic দেখা)', 'একটা DNS আর একটা TLS handshake চিনতে পারা'],
+  ['<b>দিন ১-৩৫</b>', 'ভাগ ১-৬: দিনে এক অধ্যায়ের সহজ অংশ + quiz। সাথে ১০টা flashcard', 'সব quiz-এ অন্তত ২/৩'],
+  ['<b>দিন ৩৬-৫০</b>', 'ভাগ ৭-এর <a href="#/ch/linux">Linux</a>, <a href="#/ch/packets">packet</a> আর <a href="#/ch/scripting">Python</a>, lab-সহ', 'একটা DNS আর একটা TLS handshake চিনতে পারা'],
   ['<b>দিন ৫১-৭০</b>', 'Lab: OWASP Juice Shop, TryHackMe-র শুরুর path', '১০টা challenge, প্রতিটার ৫ লাইনের নোট'],
   ['<b>দিন ৭১-৯০</b>', 'SOC অনুশীলন: demo বা lab পরিবেশে alert triage', '১০টা লিখিত triage নোট, ১টা পূর্ণ case study']])}
 <h2>বিনামূল্যের lab</h2>

@@ -109,4 +109,10 @@
   window.xdr = box('xdr', '🖥️', 'XDR dashboard-এ');
   window.pro = box('pro', '🧭', 'Senior-এর চোখে');
   window.lab = box('lab', '🧪', 'নিজে করুন');
+
+  /* Code: code('bash', text) বা code('bash', text, output)। লেখা নিজে থেকেই escape হয়।
+     Backslash থাকলে String.raw`...` ব্যবহার করুন। */
+  window.code = (label, text, output) => `<div class="code"><div class="ch"><span>${label}</span><button class="cp" type="button">Copy</button></div><pre><code>${esc(text.replace(/^\n|\s+$/g, ''))}</code></pre>${output ? `<div class="co">ফল</div><pre class="out"><code>${esc(output.replace(/^\n|\s+$/g, ''))}</code></pre>` : ''}</div>`;
+  /* সাধারণ ভুলের table: oops([[ভুল, কী হয়, ঠিক উপায়]]) */
+  window.oops = rows => '<h2>যেসব ভুল সবাই করে</h2>' + window.tbl(['ভুল', 'ফল', 'ঠিক উপায়'], rows);
 })();

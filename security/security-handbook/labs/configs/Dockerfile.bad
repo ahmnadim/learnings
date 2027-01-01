@@ -1,0 +1,6 @@
+FROM python:latest
+COPY . /app
+ENV DB_PASSWORD=example-not-a-real-secret
+RUN pip install -r /app/requirements.txt
+EXPOSE 22 8000
+CMD python /app/app.py

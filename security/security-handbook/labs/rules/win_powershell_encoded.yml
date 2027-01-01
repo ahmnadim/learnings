@@ -1,0 +1,20 @@
+title: PowerShell Encoded Command
+id: f3aa0fe4-5bdf-5f5f-b147-cd559ab2a1ec
+status: experimental
+description: শেখার জন্য লেখা rule। Production-এ দেওয়ার আগে নিজের log দিয়ে test করুন।
+tags:
+    - attack.stealth
+    - attack.t1027.010
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        Image|endswith: '\powershell.exe'
+        CommandLine|contains:
+            - ' -enc '
+            - ' -encodedcommand '
+    condition: selection
+falsepositives:
+    - কিছু management tool নিজেও encoded command ব্যবহার করে
+level: medium

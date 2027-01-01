@@ -8,11 +8,15 @@
 
 ## কী আছে
 
-- ৬ ভাগে ৩৫টা অধ্যায়, প্রতিটার শেষে সারাংশ ও ৩টা quiz
-- ২৪৩টা শব্দের শব্দকোষ, উদাহরণসহ
-- XDR menu মানচিত্র: dashboard-এর কোন পাতার কী মানে, প্রথমে কী দেখবেন
+- ৮ ভাগে ৪৯টা অধ্যায়। প্রথমে সহজ গল্প, তারপর “🔧 Engineer level”: আসল command, log, config আর lab
+- ২৪৫টা interview প্রশ্ন, উত্তরসহ
+- ৬টা portfolio project, CV আর interview-এর প্রস্তুতি, “আমি কি ready?” checklist
+- `labs/`: বানানো log আর Python দিয়ে হাতে-কলমে অনুশীলন, কিছু install ছাড়াই
+- ৩১১টা শব্দের শব্দকোষ, আর XDR menu মানচিত্র
 - অগ্রগতি, bookmark, search (`Ctrl+K`), flashcard, dark mode, লেখার মাপ, print
 - অগ্রগতি browser-এ জমা থাকে। প্রথম পাতার নিচ থেকে export / import করা যায়
+
+এই বই পড়লেই চাকরি নিশ্চিত নয়। Lab আর project নিজের হাতে করলে তবেই junior security পদে আবেদনের মতো প্রমাণ তৈরি হয়।
 
 ## Folder
 
@@ -21,16 +25,21 @@ security-handbook/
 ├── index.html            এটা খুলুন
 ├── content/              বইয়ের লেখা
 │   ├── 00-setup.js       ভাগ ও বিষয়ের নাম
-│   ├── 01-…06-….js       অধ্যায়
+│   ├── 01-…06-….js       ভিত্তির অধ্যায়, সহজ অংশ
+│   ├── deep/             ওই অধ্যায়গুলোর Engineer level অংশ
+│   ├── 07-…08-….js       Engineer-এর হাতিয়ার, project, চাকরি
+│   ├── ready.js          “আমি কি ready?” তালিকা
 │   ├── glossary.js       শব্দকোষ (এক লাইনে এক শব্দ)
 │   └── xdr-map.js        XDR menu মানচিত্র
+├── labs/                 অনুশীলনের script, rule, config, ছাঁচ (নিজের README আছে)
 └── assets/               design ও code
 ```
 
 ## নতুন কিছু যোগ করা
 
-- **শব্দ:** `content/glossary.js`-এ একটা লাইন যোগ করুন। ধরনটা file-এর উপরে লেখা আছে।
-- **অধ্যায়:** যেকোনো content file-এ `HB.ch({...})` copy করে নতুন `id` দিন। সূচিপত্র, search আর অগ্রগতি নিজে থেকেই ঠিক হয়ে যাবে।
+- **শব্দ:** `content/glossary.js`-এ একটা লাইন। ধরনটা file-এর উপরে লেখা আছে।
+- **অধ্যায়:** যেকোনো content file-এ `HB.ch({...})` copy করে নতুন `id` দিন। সূচিপত্র, search, interview প্রশ্ন আর অগ্রগতি নিজে থেকেই ঠিক হয়ে যাবে।
+- **পুরনো অধ্যায়ে গভীরতা:** `content/deep/`-এ `HB.deep('id', {...})`।
 
 ## মনে রাখবেন
 

@@ -1,0 +1,22 @@
+title: Security Group Opened To The World
+id: 237dbab4-0329-55c7-b06d-d2ce32bf8137
+status: experimental
+description: শেখার জন্য লেখা rule। Production-এ দেওয়ার আগে নিজের log দিয়ে test করুন।
+tags:
+    - attack.defense-impairment
+    - attack.t1686.001
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventName: 'AuthorizeSecurityGroupIngress'
+        requestParameters.cidrIp: '0.0.0.0/0'
+    web:
+        requestParameters.fromPort:
+            - 80
+            - 443
+    condition: selection and not web
+falsepositives:
+    - Public load balancer
+level: high

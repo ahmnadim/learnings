@@ -1,0 +1,18 @@
+title: Member Added To Domain Admins
+id: a169b6f8-d644-5aa4-869a-7e39c847836b
+status: experimental
+description: শেখার জন্য লেখা rule। Production-এ দেওয়ার আগে নিজের log দিয়ে test করুন।
+tags:
+    - attack.persistence
+    - attack.t1098.007
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4728
+        TargetUserName: 'Domain Admins'
+    condition: selection
+falsepositives:
+    - অনুমোদিত change; ticket মেলান
+level: critical

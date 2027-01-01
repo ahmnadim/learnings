@@ -1,0 +1,23 @@
+title: Scheduled Task Runs From User-Writable Path
+id: 482d9f54-74be-5e09-96a4-c9874c2a6d4f
+status: experimental
+description: শেখার জন্য লেখা rule। Production-এ দেওয়ার আগে নিজের log দিয়ে test করুন।
+tags:
+    - attack.persistence
+    - attack.t1053.005
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        Image|endswith: '\schtasks.exe'
+        CommandLine|contains: '/create'
+    path:
+        CommandLine|contains:
+            - '\Users\Public\'
+            - '\AppData\'
+            - '\Temp\'
+    condition: selection and path
+falsepositives:
+    - কিছু installer AppData থেকে চলে
+level: high

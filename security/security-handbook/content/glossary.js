@@ -245,4 +245,72 @@ Hallucination||cloud||ai-security|AI-র আত্মবিশ্বাসী �
 Deepfake||atk||ai-security|AI দিয়ে বানানো নকল গলা বা মুখ।|Boss-এর গলায় phone
 Responsible Disclosure||gov||roadmap|দুর্বলতা পেলে আগে মালিককে গোপনে জানানো।|খোলা দরজা দেখে মালিককে বলা
 GRC|Governance, Risk, Compliance|gov||roadmap|নিয়ম, ঝুঁকি আর আইন মানার দিকটা।|Policy লেখা
+Command Line||base||linux|লেখা দিয়ে computer-কে নির্দেশ দেওয়া।|<code>grep Failed auth.log</code>
+SUID|Set User ID|id||linux|Program মালিকের ক্ষমতায় চলে, যে-ই চালাক।|<code>passwd</code> command root হিসেবে চলে
+sudo|superuser do|id||linux|নিজের পরিচয়ে নির্দিষ্ট admin কাজ করা।|<code>sudo systemctl restart nginx</code>
+auditd|Linux Audit Daemon|soc||linux|Linux-এ কে কোন file বদলাল তার খাতা।|<code>/etc/passwd</code>-এ নজর
+Cron||base||linux|Linux-এ সময় ধরে নিজে চলা কাজ।|রোজ রাত ২টায় backup
+Event ID||soc||windows|Windows log-এ ঘটনার নম্বর।|4625 = ব্যর্থ login
+Logon Type||soc||windows|কীভাবে login হলো তার নম্বর।|10 = RDP
+Registry||base||windows|Windows-এর সব setting-এর গাছ।|<code>Run</code> key-তে autostart
+LSASS|Local Security Authority Subsystem Service|id||windows|Windows-এর login যাচাইয়ের process; এর memory-তে চাবি থাকে।|Mimikatz-এর লক্ষ্য
+PowerShell||base||windows|Windows-এর শক্তিশালী command আর script।|<code>Get-WinEvent</code>
+Script Block Logging||soc||windows|PowerShell আসলে কী চালাল তা খোলা লেখায় রাখা।|Event 4104
+LAPS|Local Administrator Password Solution|id||windows|প্রতি PC-তে আলাদা local admin password।|একটা ফাঁস হলে বাকিগুলো বাঁচে
+pcap|Packet Capture|net||packets|ধরা packet-এর file।|<code>out.pcap</code>
+Wireshark||net||packets|Packet চোখে দেখার program।|Follow TCP Stream
+tcpdump||net||packets|Terminal থেকে packet ধরা।|<code>tcpdump -nn port 53</code>
+TCP Flag||net||packets|Packet-এর ছোট চিহ্ন: শুরু, পেলাম, শেষ।|SYN, ACK, RST
+Three-way Handshake||net||packets|TCP কথা শুরুর তিন ধাপ।|SYN, SYN-ACK, ACK
+Port Scan||atk||packets|কোন দরজা খোলা একে একে দেখা।|এক IP থেকে ১০টা port-এ SYN
+SNI|Server Name Indication|net||packets|TLS শুরুর সময় site-এর নাম, সাধারণত খোলা লেখা।|কোন site-এ গেল বোঝা যায়
+Regex|Regular Expression|base||scripting|লেখার ভেতরে ধরন খোঁজার ভাষা।|<code>\\d+</code> মানে সংখ্যা
+API|Application Programming Interface|base||scripting|এক program-এর আরেকটার সাথে কথা বলার নিয়ম।|IP দিয়ে reputation চাওয়া
+Command Injection||atk||scripting|User-এর লেখা shell command হয়ে চলা।|<code>x; rm -rf ~</code>
+Git||base||scripting|Code-এর বদলের ইতিহাস রাখা।|Branch, commit, pull request
+Query||soc||siem-query|Data-র কাছে করা প্রশ্ন।|কোন IP ১০ বারের বেশি ব্যর্থ?
+SPL|Search Processing Language|soc||siem-query|Splunk-এর query ভাষা।|<code>stats count BY ip</code>
+KQL|Kusto Query Language|soc||siem-query|Microsoft Sentinel আর Defender-এর query ভাষা।|<code>summarize count() by ip</code>
+Aggregation||soc||siem-query|অনেক লাইন দল করে একটা সংখ্যা বানানো।|IP-প্রতি মোট ব্যর্থতা
+Detection Engineering||soc||detection-engineering|ভালো alert rule বানানো, test করা আর দেখভাল।|Sigma rule + দুটো নমুনা
+Sigma||soc||detection-engineering|সব SIEM-এর জন্য এক ভাষার rule।|<code>selection</code> আর <code>condition</code>
+Tuning||soc||detection-engineering|সত্যিটা না হারিয়ে মিথ্যা alert কমানো।|৪১,০০০ থেকে ৩
+Backtest||soc||detection-engineering|নতুন rule পুরনো log-এ চালিয়ে দেখা।|৩০ দিনে কয়বার বাজত
+Precision / Recall||soc||detection-engineering|Alert-এর কতটা সত্যি / আক্রমণের কতটা ধরা পড়ে।|কড়া rule: precision বাড়ে, recall কমতে পারে
+Atomic Red Team||soc||detection-engineering|ছোট ছোট নিরাপদ আক্রমণ-পরীক্ষার সংগ্রহ।|Rule বাজে কি না দেখা
+Digital Forensics||soc||forensics|প্রমাণ নষ্ট না করে কী ঘটেছিল বের করা।|Disk-এর কপি থেকে timeline
+Disk Image||soc||forensics|Disk-এর হুবহু কপি।|<code>case12.dd</code> আর তার hash
+Memory Dump||soc||forensics|চলমান RAM-এর ছবি।|Volatility দিয়ে পড়া
+Artifact||soc||forensics|System-এ থেকে যাওয়া চিহ্ন।|Prefetch, LNK, browser history
+Timestomping||atk||forensics|File-এর সময় বদলে লুকানো।|নতুন malware-এ ২০১৯ সালের তারিখ
+Timeline||soc||forensics|সব ঘটনা সময় ধরে এক তালিকায়।|১০:০৭ macro, ১০:০৮ task
+OAuth 2.0||id||web-identity|App-কে সীমিত অনুমতি দেওয়ার নিয়ম।|Canva-কে Drive দেখতে দেওয়া
+OIDC|OpenID Connect|id||web-identity|OAuth-এর ওপর “এই মানুষ কে” তার উত্তর।|Google দিয়ে login
+SAML|Security Assertion Markup Language|id||web-identity|অফিসের SSO-তে সই করা XML পরিচয়পত্র।|একবার login, সব app
+JWT|JSON Web Token|id||web-identity|সই করা ছোট token; সবাই পড়তে পারে, বদলাতে পারে না।|<code>header.payload.signature</code>
+PKCE|Proof Key for Code Exchange|id||web-identity|চুরি করা OAuth code অচল করার ব্যবস্থা।|Mobile app-এ login
+Scope||id||web-identity|Token দিয়ে কতটুকু করা যাবে।|শুধু calendar পড়া
+CloudTrail||cloud||aws-security|AWS-এ কে কোন API ডাকল তার log।|<code>StopLogging</code>
+GuardDuty||cloud||aws-security|AWS-এ সন্দেহজনক আচরণ ধরা।|চুরি হওয়া credential
+Security Group||cloud||aws-security|AWS-এ যন্ত্রের গায়ের firewall।|শুধু অফিস থেকে ২২
+SCP|Service Control Policy|cloud||aws-security|পুরো AWS account-এর সর্বোচ্চ সীমা।|Log বন্ধ করা নিষেধ
+IMDSv2|Instance Metadata Service v2|cloud||aws-security|Cloud server-এর চাবি নেওয়ার নিরাপদ পথ।|SSRF কঠিন করে
+Terraform||cloud||aws-security|Code লিখে cloud বানানো।|<code>terraform plan</code>
+Docker||cloud||containers|Container বানানো ও চালানোর জনপ্রিয় tool।|<code>docker run</code>
+Kubernetes||cloud||containers|অনেক container সামলানোর system।|Pod, node, namespace
+Pod||cloud||containers|Kubernetes-এ চলার সবচেয়ে ছোট একক।|এক web app-এর container
+NetworkPolicy||cloud||containers|কোন pod কার সাথে কথা বলবে।|Default-deny
+Container Escape||atk||containers|Container থেকে host-এ বেরিয়ে যাওয়া।|<code>--privileged</code>-এর কারণে
+CI/CD|Continuous Integration / Delivery|cloud||cicd|Code নিজে নিজে test হয়ে production-এ যাওয়া।|GitHub Actions
+Secret Scanning||vuln||cicd|Code-এ ভুলে রাখা key খোঁজা।|Gitleaks
+Dependency||base||cicd|আপনার app যে অন্যের library ব্যবহার করে।|<code>requests</code>
+Typosquatting||atk||cicd|প্রায় একই নামের নকল package বা domain।|<code>reqeusts</code>
+Branch Protection||gov||cicd|Review আর test ছাড়া মূল শাখায় code ঢুকতে না দেওয়া।|দ্বিতীয় জনের অনুমোদন
+Secure Code Review||vuln||code-review|Code পড়ে দুর্বলতা খোঁজা।|না-থাকা authorization
+Source / Sink||vuln||code-review|বাইরের লেখা যেখানে ঢোকে / যেখানে বিপদ ঘটায়।|Request থেকে SQL
+Race Condition||vuln||code-review|একসাথে দুটো কাজ এসে যাচাই ফাঁকি দেওয়া।|দুবার refund
+Idempotency||base||code-review|একই কাজ দুবার এলেও ফল একবারেরই।|Payment key
+Fail Closed||gov||code-review|যাচাই ভাঙলে দরজা বন্ধ থাকা।|Error হলে access নয়
+Portfolio||gov||projects|নিজের কাজের প্রমাণের সংগ্রহ।|GitHub-এ ৩টা project
+STAR||gov||job-prep|Interview-এ গল্প বলার ছাঁচ: পরিস্থিতি, দায়িত্ব, কাজ, ফল।|একটা ভুল থেকে শেখার গল্প
 `.trim().split('\n').map(l => { const [t, f, c, x, ch, d, e] = l.split('|'); return { t, f, c, x: x === 'x', ch, d, e }; });
