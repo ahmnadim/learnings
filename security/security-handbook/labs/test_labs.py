@@ -4,7 +4,7 @@ import csv, http.client, json, threading, unittest, warnings
 from pathlib import Path
 from urllib.parse import quote, urlencode
 import agent_gate, attack_path, correlate, crypto_lab, file_triage, mini_dlp, mini_ids, mini_sca, mini_waf, packet_decode, risk_sim, vuln_shop
-import access_check, carve, iam_eval, log_pipeline, mini_sast, oauth_flow, pod_gate, proc_triage, race_demo, rule_quality, tls_hello, workflow_lint
+import access_check, carve, detector_eval, iam_eval, log_pipeline, mini_sast, oauth_flow, pod_gate, proc_triage, race_demo, repo_check, rule_quality, tls_hello, workflow_lint
 import beacon_hunter, dns_tunnel, flow_hunts, jwt_demo, make_data, mini_sigma, password_hash, query, sqli_demo, ssh_bruteforce, vuln_priority, web_log
 
 D, HERE = Path(__file__).parent / "data", Path(__file__).parent
@@ -182,5 +182,17 @@ class EngineerLabs(unittest.TestCase):
 
     def test_race(self): self.assertEqual(race_demo.run(race_demo.atomic), 1); self.assertGreater(race_demo.run(race_demo.check_then_act), 1)
 
+
+class CareerLabs(unittest.TestCase):
+    def test_detector_versions(self):
+        r = detector_eval.table(); score = lambda v: (sum(g[v] == "ধরেছে" for *_, g in r), sum(g[v] == "মিথ্যা alert" for *_, g in r))
+        self.assertEqual([score(v) for v in detector_eval.VERSIONS], [(3, 1), (2, 0), (3, 0), (4, 0)])
+
+    def test_evicting_old_ips_changes_memory_not_answers(self):
+        for ls, _ in detector_eval.scenarios().values(): self.assertEqual(*(detector_eval.windowed(sorted(ls), detector_eval.STRICT, per_user=10, evict=e) for e in (False, True)))
+        mb = [m for *_, m in detector_eval.cost(20_000)]; self.assertLess(mb[2], mb[1])
+
+    def test_repo_check_finds_secret_removed_later(self):
+        r = repo_check.demo(); self.assertTrue(any(not ok and "ইতিহাসে আছে" in m for ok, m in r)); self.assertIn((True, "README আছে"), r); self.assertFalse(any("not-real" in m for _, m in r))
 
 if __name__ == "__main__": unittest.main()

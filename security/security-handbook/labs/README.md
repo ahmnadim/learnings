@@ -41,6 +41,8 @@ python3 -m unittest test_labs
 | `mini_container.sh`, `pod_gate.py` | Docker ছাড়া হাতে container (Linux); Kubernetes-এর দারোয়ান |
 | `workflow_lint.py` | GitHub Actions-এর চেনা ভুল |
 | `mini_sast.py`, `race_demo.py` | Code-এ বাইরের লেখার পথ ধরা; race condition চোখে দেখা |
+| `detector_eval.py` | একই detector-এর ৪ সংস্করণ, ৮ পরিস্থিতিতে: কে কী ধরে, কত memory লাগে |
+| `repo_check.py` | Portfolio repo public করার আগে: README, test, আর Git ইতিহাসে secret (`--demo` আছে) |
 | `configs/` | Firewall, SSH, auditd, Docker, Kubernetes, IAM, Terraform, CI |
 | `templates/` | Incident report, threat model, pentest finding |
 
