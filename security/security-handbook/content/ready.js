@@ -41,5 +41,17 @@ HB.ready = [
     ['এক পাতার CV, প্রতিটা লাইনে ফল', 'job-prep', 1],
     ['একটা technical ঘটনা ৪ বাক্যে management-কে বলতে পারি', 'governance', 1],
     ['৫টা STAR গল্প তৈরি', 'job-prep', 1],
-    ['অন্তত একটা mock interview দিয়েছি', 'job-prep', 0]] }
+    ['অন্তত একটা mock interview দিয়েছি', 'job-prep', 0]] },
+  { t: '🏗️ Program চালানো', d: 'Junior থেকে এগোতে এগুলো লাগে। পুরনো টিক ঠিক থাকতে এই ভাগ শেষে।', s: [
+    ['Certificate chain-এর ৩টা ভুল error দেখে চিনতে পারি', 'pki', 1],
+    ['API-র জন্য কে-কী-পারে table বানিয়ে test চালাই', 'api-security', 1],
+    ['অফিসের VPN ও Wi-Fi নিরাপদ কি না বলতে পারি', 'secure-network', 1],
+    ['Backup থেকে সত্যি restore করেছি, সময় মেপে', 'resilience', 1],
+    ['ঝুঁকি “কারণ → ঘটনা → ফল”-এ লিখতে পারি', 'grc', 1],
+    ['স্থায়ী admin কমানোর পরিকল্পনা বোঝাতে পারি', 'privileged-access', 0],
+    ['Conditional Access-এর ফাঁক খুঁজতে পারি', 'azure-entra', 0],
+    ['সীমাসহ একটা playbook লিখে test করেছি', 'soar', 0],
+    ['একটা purple চক্র চালিয়ে ফাঁক ঠিক করেছি', 'purple-deception', 0],
+    ['Breach-এ কাকে, কখন জানাতে হয় জানি', 'privacy-law', 0],
+    ['Mastery অধ্যায়ের ৪টা capstone শেষ', 'mastery', 0]] }
 ];

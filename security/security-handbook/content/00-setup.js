@@ -1,5 +1,7 @@
 window.HB = {
-  chapters: [], ch(c) { this.chapters.push(c); },
+  chapters: [],
+  /* after: 'id' দিলে ওই অধ্যায়ের ঠিক পরে বসে, নইলে শেষে। অগ্রগতি id ধরে থাকে, তাই মাঝখানে বসালেও কিছু হারায় না */
+  ch(c) { const i = c.after ? this.chapters.findIndex(x => x.id === c.after) : -1; i < 0 ? this.chapters.push(c) : this.chapters.splice(i + 1, 0, c); },
   /* আগের অধ্যায়ে engineer level-এর অংশ জোড়ে: HB.deep('firewall', { body, iv: [[প্রশ্ন, উত্তর]], quiz: [] }) */
   deep(id, d) {
     const c = this.chapters.find(x => x.id === id);
@@ -15,12 +17,12 @@ window.HB = {
   parts: [
     { t: 'ভাগ ১: ভিত্তি', d: 'Security, network, encryption আর পরিচয়: এই চারটা বুঝলে বাকি সব সহজ।' },
     { t: 'ভাগ ২: আক্রমণ কীভাবে হয়', d: 'চোর কীভাবে ভাবে সেটা না জানলে ঘর পাহারা দেওয়া যায় না।' },
-    { t: 'ভাগ ৩: রক্ষার দেয়াল', d: 'Firewall, WAF, EDR থেকে cloud পর্যন্ত: কোন দেয়াল কী আটকায়।' },
+    { t: 'ভাগ ৩: রক্ষার দেয়াল', d: 'Firewall, VPN, API, EDR, admin access থেকে cloud পর্যন্ত: কোন দেয়াল কী আটকায়।' },
     { t: 'ভাগ ৪: দুর্বলতা খোঁজা ও সারানো', d: 'চোরের আগে নিজের ঘরের খোলা জানালা খুঁজে বের করা।' },
-    { t: 'ভাগ ৫: SOC, ধরা ও সামলানো', d: 'Alert দেখা, সত্যি-মিথ্যা বোঝা, আর ঘটনা সামলানোর রোজকার কাজ।' },
-    { t: 'ভাগ ৬: Architect-এর চোখে', d: 'সব টুকরো জোড়া দিয়ে নিরাপদ system বানানো, আর আপনার পরের পথ।' },
+    { t: 'ভাগ ৫: SOC, ধরা ও সামলানো', d: 'Alert দেখা, ঘটনা সামলানো, কাজ automate করা, আর বিপদের পরে আবার দাঁড়ানো।' },
+    { t: 'ভাগ ৬: Architect-এর চোখে', d: 'সব টুকরো জোড়া দিয়ে নিরাপদ system, ঝুঁকি ও আইন, আর আপনার পরের পথ।' },
     { t: 'ভাগ ৭: Engineer-এর হাতিয়ার', d: 'Linux, Windows, packet, code, cloud আর pipeline: চাকরির বিজ্ঞাপনে যে দক্ষতাগুলো চাওয়া হয়।' },
-    { t: 'ভাগ ৮: Project আর চাকরি', d: 'শেখা জিনিস দিয়ে দেখানোর মতো কাজ বানানো, তারপর আবেদন আর interview।' }
+    { t: 'ভাগ ৮: Project আর চাকরি', d: 'শেখা জিনিস দিয়ে দেখানোর মতো কাজ বানানো, আবেদন, interview, আর expert হওয়ার সৎ মানচিত্র।' }
   ],
   cats: { base: 'ভিত্তি', net: 'Network', id: 'পরিচয় ও access', atk: 'আক্রমণ', def: 'প্রতিরক্ষা', vuln: 'দুর্বলতা', soc: 'SOC ও response', cloud: 'Cloud, AI ও OT', gov: 'নিয়ম ও architecture' }
 };

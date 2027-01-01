@@ -1,7 +1,7 @@
 (function () {
   const HB = window.HB, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const KEY = 'security-handbook-v1';
-  const blank = { done: {}, quiz: {}, bm: {}, known: {}, iv: {}, skill: {}, last: '', theme: '', fs: 17 };
+  const blank = { done: {}, quiz: {}, bm: {}, known: {}, iv: {}, skill: {}, exam: {}, last: '', theme: '', fs: 17 };
   let st; try { st = Object.assign({}, blank, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = { ...blank }; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
   const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
@@ -39,7 +39,7 @@
 
   function sidebar(cur) {
     side.innerHTML = `<div class="sprog"><span>অগ্রগতি</span><b>${bn(doneN())}/${bn(C.length)} · ${bn(pct())}%</b>${bar(pct())}</div>
-      <nav aria-label="সূচিপত্র"><a href="#/" class="${cur === 'home' ? 'on' : ''}">🏠 শুরু</a><a href="#/map" class="${cur === 'map' ? 'on' : ''}">🖥️ XDR menu মানচিত্র</a><a href="#/glossary" class="${cur === 'glossary' ? 'on' : ''}">📖 শব্দকোষ</a><a href="#/cards" class="${cur === 'cards' ? 'on' : ''}">🃏 Flashcard</a><a href="#/interview" class="${cur === 'interview' ? 'on' : ''}">🎤 Interview প্রশ্ন</a><a href="#/ready" class="${cur === 'ready' ? 'on' : ''}">✅ আমি কি ready?</a>
+      <nav aria-label="সূচিপত্র"><a href="#/" class="${cur === 'home' ? 'on' : ''}">🏠 শুরু</a><a href="#/map" class="${cur === 'map' ? 'on' : ''}">🖥️ XDR menu মানচিত্র</a><a href="#/glossary" class="${cur === 'glossary' ? 'on' : ''}">📖 শব্দকোষ</a><a href="#/cards" class="${cur === 'cards' ? 'on' : ''}">🃏 Flashcard</a><a href="#/interview" class="${cur === 'interview' ? 'on' : ''}">🎤 Interview প্রশ্ন</a><a href="#/ready" class="${cur === 'ready' ? 'on' : ''}">✅ আমি কি ready?</a><a href="#/exam" class="${cur === 'exam' ? 'on' : ''}">📝 বড় পরীক্ষা</a>
       ${HB.parts.map((p, i) => `<div class="pt">${p.t}</div>` + C.filter(c => c.part === i + 1).map(c =>
       `<a href="#/ch/${c.id}" class="${cur === c.id ? 'on' : ''} ${st.done[c.id] ? 'done' : ''}"><span class="tick" aria-label="${st.done[c.id] ? 'শেষ' : 'বাকি'}">${st.done[c.id] ? '✓' : bn(c.n)}</span>${c.title}${st.bm[c.id] ? ' <small>🔖</small>' : ''}</a>`).join('')).join('')}</nav>`;
     const on = $('a.on', side); if (on && on.offsetTop > side.clientHeight - 80) side.scrollTop = on.offsetTop - 200;
@@ -55,7 +55,7 @@
     main.innerHTML = `<h1>সিকিউরিটি হ্যান্ডবুক</h1><p class="lead">একদম শূন্য থেকে cybersecurity শেখার বই। সহজ বাংলা, রোজকার জীবনের উদাহরণ, ছবি, lab আর quiz। আগে থেকে কিছু জানা লাগবে না, আর শেষে junior Security Engineer পদে আবেদন করার মতো কাজ হাতে থাকবে।</p>
       <section class="card prog"><div><b class="big">${bn(pct())}%</b> শেষ <span class="mut">· ${bn(doneN())}/${bn(C.length)} অধ্যায় · পড়া বাকি প্রায় ${bn(Math.round(mins / 60 * 10) / 10)} ঘণ্টা, সাথে ${bn(C.filter(c => !st.done[c.id]).reduce((a, c) => a + c.labs, 0))}টা lab${qt ? ` · quiz ${bn(qs)}/${bn(qt)}` : ''}</span></div>${bar(pct())}
       ${next ? `<a class="btn pri" href="#/ch/${next.id}">${doneN() || st.last ? 'যেখানে ছিলেন, সেখান থেকে' : 'প্রথম অধ্যায় শুরু করুন'}: ${bn(next.n)}. ${next.title}</a>` : '<p>🎉 পুরো বই শেষ! এখন flashcard দিয়ে ঝালাই করুন।</p>'}</section>
-      <section class="card"><h2>কীভাবে পড়বেন</h2><ol><li><b>প্রথমবার:</b> ভাগ ১ থেকে ৬ পড়ুন, “🔧 Engineer level” অংশ বাদ দিয়ে। পুরো ছবিটা মাথায় আসবে।</li><li><b>দ্বিতীয়বার:</b> ভাগ ৭ পড়ুন, তারপর আগের অধ্যায়গুলোর Engineer level আর lab নিজে করুন।</li><li><b>শেষে:</b> ভাগ ৮-এর project বানান, <a href="#/interview">interview প্রশ্ন</a> অনুশীলন করুন, আর <a href="#/ready">আমি কি ready?</a> পাতায় নিজেকে মাপুন।</li><li>পড়া শেষে নিচের quiz দিন, তারপর “শেষ করেছি” চাপুন। অগ্রগতি এই browser-এ জমা থাকে।</li><li>কোনো শব্দ না বুঝলে <kbd>Ctrl</kbd>+<kbd>K</kbd> চেপে খুঁজুন।</li><li>কাজের সময় dashboard-এ কিছু দেখে আটকে গেলে <a href="#/map">XDR menu মানচিত্র</a> খুলুন।</li></ol></section>
+      <section class="card"><h2>কীভাবে পড়বেন</h2><ol><li><b>প্রথমবার:</b> ভাগ ১ থেকে ৬ পড়ুন, “🔧 Engineer level” অংশ বাদ দিয়ে। পুরো ছবিটা মাথায় আসবে।</li><li><b>দ্বিতীয়বার:</b> ভাগ ৭ পড়ুন, তারপর আগের অধ্যায়গুলোর Engineer level আর lab নিজে করুন।</li><li><b>শেষে:</b> ভাগ ৮-এর project বানান, <a href="#/interview">interview প্রশ্ন</a> অনুশীলন করুন, আর <a href="#/ready">আমি কি ready?</a> পাতায় নিজেকে মাপুন, আর <a href="#/exam">বড় পরীক্ষা</a> দিন। এর পরে কতদূর পথ বাকি, সেটা আছে <a href="#/ch/mastery">শূন্য থেকে expert</a> অধ্যায়ে।</li><li>পড়া শেষে নিচের quiz দিন, তারপর “শেষ করেছি” চাপুন। অগ্রগতি এই browser-এ জমা থাকে।</li><li>কোনো শব্দ না বুঝলে <kbd>Ctrl</kbd>+<kbd>K</kbd> চেপে খুঁজুন।</li><li>কাজের সময় dashboard-এ কিছু দেখে আটকে গেলে <a href="#/map">XDR menu মানচিত্র</a> খুলুন।</li></ol></section>
       ${bms.length ? `<h2>🔖 Bookmark</h2>${bms.map(row).join('')}` : ''}
       ${HB.parts.map((p, i) => { const cs = C.filter(c => c.part === i + 1), d = cs.filter(c => st.done[c.id]).length; return `<h2>${p.t} <small class="mut">${bn(d)}/${bn(cs.length)}</small></h2><p class="mut">${p.d}</p>${cs.map(row).join('')}`; }).join('')}
       <section class="card small"><b>অগ্রগতির backup</b><p class="mut">অগ্রগতি শুধু এই browser-এ থাকে। অন্য computer-এ নিতে চাইলে file নামিয়ে সেখানে import করুন।</p><button class="btn" id="exp">Export</button> <label class="btn">Import<input type="file" id="imp" accept="application/json" hidden></label> <button class="btn" id="rst">সব মুছে নতুন করে শুরু</button></section>`;
@@ -63,11 +63,11 @@
     $('#imp').onchange = async e => {
       try {
         const o = JSON.parse(await e.target.files[0].text()), keep = {};
-        ['done', 'quiz', 'bm', 'known', 'iv', 'skill'].forEach(k => { keep[k] = {}; if (o[k] && typeof o[k] === 'object') for (const x in o[k]) if (typeof o[k][x] === 'number' || typeof o[k][x] === 'boolean') keep[k][x] = o[k][x]; });
+        ['done', 'quiz', 'bm', 'known', 'iv', 'skill', 'exam'].forEach(k => { keep[k] = {}; if (o[k] && typeof o[k] === 'object') for (const x in o[k]) if (typeof o[k][x] === 'number' || typeof o[k][x] === 'boolean') keep[k][x] = o[k][x]; });
         st = { ...st, ...keep, last: byId[o.last] ? o.last : '' }; save(); route();
       } catch (x) { alert('File টা পড়া গেল না। Export করা JSON file দিন।'); }
     };
-    $('#rst').onclick = () => { if (confirm('সব অগ্রগতি, quiz আর bookmark মুছে যাবে। নিশ্চিত?')) { st = { ...blank, done: {}, quiz: {}, bm: {}, known: {}, iv: {}, skill: {}, theme: st.theme, fs: st.fs }; save(); route(); } };
+    $('#rst').onclick = () => { if (confirm('সব অগ্রগতি, quiz আর bookmark মুছে যাবে। নিশ্চিত?')) { st = { ...blank, done: {}, quiz: {}, bm: {}, known: {}, iv: {}, skill: {}, exam: {}, theme: st.theme, fs: st.fs }; save(); route(); } };
   }
 
   function chapter(c, sec) {
@@ -152,6 +152,31 @@
     $('#iq').oninput = () => draw(); $('#ip').onchange = () => draw(); $('#io').onchange = () => draw(); $('#ir').onclick = () => draw(true); draw();
   }
 
+  /* বড় পরীক্ষা: সব অধ্যায়ের quiz থেকে ৪০টা, প্রতিটা ভাগ থেকে অনুপাতে। উত্তর শেষে দেখায়, পড়ার quiz-এর মতো সাথে সাথে নয় */
+  function exam() {
+    const N = 40, all = HB.parts.map((_, i) => shuffle(C.filter(c => c.part === i + 1).flatMap(c => c.quiz.map(q => ({ q, c }))))), tot = all.reduce((a, x) => a + x.length, 0);
+    const pick = all.map(x => x.splice(0, Math.max(2, Math.floor(N * x.length / tot)))).flat(), rest = shuffle(all.flat());
+    while (pick.length > N) pick.splice(Math.floor(Math.random() * pick.length), 1);
+    const qs = shuffle(pick.concat(rest.slice(0, N - pick.length))), e = st.exam;
+    main.innerHTML = `<h1>বড় পরীক্ষা</h1><p class="lead">পুরো বই থেকে এলোমেলো ${bn(qs.length)}টা প্রশ্ন। বই বন্ধ রাখুন, ঘড়ি ধরুন: ৪০ মিনিট। প্রতিবার প্রশ্ন আলাদা।</p>
+      <section class="card"><p>এটা ধারণা যাচাই করে, হাতের কাজ নয়। হাতের কাজের জন্য <a href="#/ch/mastery">mastery অধ্যায়ের</a> capstone।${e.n ? ` <b>সেরা: ${bn(e.best)}%</b>, শেষবার ${bn(e.last)}%, মোট ${bn(e.n)} বার।` : ''}</p></section>
+      <section class="quiz" id="ex">${qs.map(({ q }, i) => `<fieldset data-q="${i}"><legend>${bn(i + 1)}. ${q.q}</legend>${shuffle(q.o.map((o, j) => `<button class="opt" data-o="${j}" aria-pressed="false">${o}</button>`)).join('')}<p class="why"></p></fieldset>`).join('')}</section>
+      <div class="fin"><button class="btn pri" id="exs">জমা দিন</button> <span class="mut" id="exn" aria-live="polite"></span></div><section id="exr" aria-live="polite"></section>`;
+    const ans = {}, cnt = () => $('#exn').textContent = `উত্তর দিয়েছেন ${bn(Object.keys(ans).length)}/${bn(qs.length)}`; cnt();
+    $$('#ex fieldset').forEach(f => $$('.opt', f).forEach(b => b.onclick = () => { ans[f.dataset.q] = +b.dataset.o; $$('.opt', f).forEach(x => { x.classList.toggle('pick', x === b); x.setAttribute('aria-pressed', x === b); }); cnt(); }));
+    $('#exs').onclick = () => {
+      const left = qs.length - Object.keys(ans).length; if (left && !confirm(`${bn(left)}টা বাকি। ওগুলো ভুল ধরা হবে। জমা দেবেন?`)) return;
+      const by = {}; let ok = 0;
+      qs.forEach(({ q, c }, i) => { const good = ans[i] === q.a, p = by[c.part] = by[c.part] || [0, 0]; p[1]++; if (good) { p[0]++; ok++; }
+        const f = $(`#ex [data-q="${i}"]`); $$('.opt', f).forEach(x => { const k = +x.dataset.o; x.disabled = true; x.classList.remove('pick'); if (k === q.a) x.classList.add('right'); else if (k === ans[i]) x.classList.add('wrong'); });
+        $('.why', f).innerHTML = (good ? '✅ ' : '❌ ') + q.why + ` <a href="#/ch/${c.id}">${c.title}</a>`; });
+      const p = Math.round(ok / qs.length * 100); st.exam = { n: (e.n || 0) + 1, last: p, best: Math.max(p, e.best || 0) }; save(); $('#exs').disabled = true;
+      $('#exr').innerHTML = `<h2>ফল: ${bn(ok)}/${bn(qs.length)} (${bn(p)}%)</h2><p>${p >= 85 ? 'ধারণা খুব শক্ত। এখন সময় lab আর capstone-এ দিন।' : p >= 70 ? 'ভালো ভিত্তি। নিচের দুর্বল ভাগটা আগে ধরুন।' : 'শুরু হিসেবে ঠিক আছে। নিচের দুর্বল ভাগ থেকে পড়ুন, দুই সপ্তাহ পরে আবার দিন।'}</p>` +
+        tbl(['ভাগ', 'ঠিক'], Object.entries(by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([k, v]) => [HB.parts[k - 1].t, `${bn(v[0])}/${bn(v[1])}`]), 'দুর্বলটা ওপরে') + '<button class="btn" id="exa">নতুন প্রশ্নে আবার</button>';
+      $('#exa').onclick = () => { exam(); scrollTo(0, 0); }; $('#exr').scrollIntoView();
+    };
+  }
+
   function ready() {
     const all = HB.ready.flatMap((a, i) => a.s.map((x, j) => ({ k: i + '-' + j, must: x[2] })));
     main.innerHTML = `<h1>আমি কি ready?</h1><p class="lead">প্রতিটা লাইনে নিজেকে জিজ্ঞেস করুন: “এটা কি বই না দেখে করে দেখাতে পারি?” পারলে তবেই টিক দিন।</p><section class="card prog" id="rs"></section>
@@ -204,7 +229,7 @@
     scrollTo(0, 0);
     if (p === 'ch' && byId[a]) { cur = a; title = byId[a].title; chapter(byId[a], b); }
     else if (p === 'glossary') { glossary(a ? decodeURIComponent(a) : ''); title = 'শব্দকোষ'; }
-    else if (p === 'cards') { cards(); title = 'Flashcard'; } else if (p === 'map') { map(); title = 'XDR মানচিত্র'; } else if (p === 'interview') { interview(); title = 'Interview প্রশ্ন'; } else if (p === 'ready') { ready(); title = 'আমি কি ready?'; } else { cur = 'home'; home(); }
+    else if (p === 'cards') { cards(); title = 'Flashcard'; } else if (p === 'map') { map(); title = 'XDR মানচিত্র'; } else if (p === 'interview') { interview(); title = 'Interview প্রশ্ন'; } else if (p === 'exam') { exam(); title = 'বড় পরীক্ষা'; } else if (p === 'ready') { ready(); title = 'আমি কি ready?'; } else { cur = 'home'; home(); }
     document.title = (title ? title + ' · ' : '') + 'সিকিউরিটি হ্যান্ডবুক'; sidebar(cur);
   }
   $('#menu').onclick = () => { const o = document.body.classList.toggle('nav'); $('#menu').setAttribute('aria-expanded', o); }; $('#shade').onclick = () => document.body.classList.remove('nav');

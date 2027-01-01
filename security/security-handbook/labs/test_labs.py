@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """সব lab ঠিক উত্তর দেয় কি না যাচাই করে।  চালান: python3 -m unittest -v test_labs"""
-import csv, http.client, json, threading, unittest, warnings
+import csv, http.client, json, shutil, subprocess, threading, unittest, warnings
 from pathlib import Path
 from urllib.parse import quote, urlencode
 import agent_gate, attack_path, correlate, crypto_lab, file_triage, mini_dlp, mini_ids, mini_sca, mini_waf, packet_decode, risk_sim, vuln_shop
+import access_review, authz_matrix, ca_policy, canary, jit_access, playbook, privacy_lab, restore_point
 import access_check, carve, detector_eval, iam_eval, log_pipeline, mini_sast, oauth_flow, pod_gate, proc_triage, race_demo, repo_check, rule_quality, tls_hello, workflow_lint
 import beacon_hunter, dns_tunnel, flow_hunts, jwt_demo, make_data, mini_sigma, password_hash, query, sqli_demo, ssh_bruteforce, vuln_priority, web_log
 
@@ -194,5 +195,41 @@ class CareerLabs(unittest.TestCase):
 
     def test_repo_check_finds_secret_removed_later(self):
         r = repo_check.demo(); self.assertTrue(any(not ok and "ইতিহাসে আছে" in m for ok, m in r)); self.assertIn((True, "README আছে"), r); self.assertFalse(any("not-real" in m for _, m in r))
+
+class ProgramLabs(unittest.TestCase):
+    """Access, API, GRC, privacy, SOAR, recovery"""
+    def test_authz_matrix(self): self.assertEqual((len(authz_matrix.matrix(authz_matrix.api_bad)), authz_matrix.matrix(authz_matrix.api_good)), (7, []))
+
+    def test_jit_access(self):
+        b = jit_access.Broker({"salma", "karim"}); self.assertTrue(b.request(0, "rina", "db", "CHG-1", "salma"))
+        self.assertTrue(b.allowed(59, "rina", "db")); self.assertFalse(b.allowed(60, "rina", "db")); self.assertFalse(b.allowed(1, "rina", "other"))
+        for a in (("tuhin", "db", "", "salma"), ("karim", "db", "CHG-2", "karim"), ("tuhin", "db", "CHG-3", "rina"), ("tuhin", "db", "CHG-4", "salma", 480)): self.assertFalse(b.request(1, *a))
+
+    def test_restore_point(self):
+        pts = restore_point.backups(24, 30 * 24, 60 * 24); self.assertEqual(restore_point.choose(pts, 40 * 24, 60 * 24, True)[0], 39 * 24)
+        self.assertIsNone(restore_point.choose(pts, 40 * 24, 60 * 24, False)[0]); self.assertIsNone(restore_point.choose(restore_point.backups(24, 7 * 24, 60 * 24), 40 * 24, 60 * 24, True)[0])
+
+    def test_playbook_limits(self):
+        A = lambda h: dict(host=h, ip="203.0.113.50", score=95, rule="c2"); p = playbook.Playbook()
+        self.assertEqual(p.run(0, A("dc01")), "অনুমোদন চাই"); r = [p.run(1, A(f"pc-{i}")) for i in range(5)]; self.assertEqual(sum("আলাদা" in x for x in r), playbook.MAX_PER_HOUR)
+        def down(_): raise TimeoutError
+        self.assertEqual(playbook.Playbook(down).run(0, A("pc-9")), "মানুষ দেখবে")
+
+    def test_canary(self):
+        self.assertEqual(len(canary.hits(canary.LOG)), 3); self.assertEqual(canary.owner(canary.token("wiki")), "wiki"); self.assertIsNone(canary.owner("wiki-0000000000"))
+
+    def test_privacy(self):
+        p = privacy_lab; self.assertEqual((p.k(p.ROWS, p.raw), p.k(p.suppress(p.ROWS, p.decade, 3), p.decade)), (1, 3))
+        self.assertEqual(p.crack(p.hashlib.sha256(b"017000042").hexdigest()), "017000042"); self.assertIsNone(p.crack("0" * 64))
+
+    def test_access_review(self):
+        r = access_review.review(); self.assertNotIn("salma", {u for _, u, _ in r}); self.assertEqual({u for s, u, _ in r if s == "জরুরি"}, {"karim", "tuhin"})
+
+    def test_ca_policy(self):
+        c = ca_policy; self.assertEqual({g["user"] for g in c.gaps(c.POLICY + c.FIX)}, {"breakglass"}); self.assertGreater(len(c.gaps(c.POLICY)), len(c.gaps(c.POLICY + c.FIX)))
+
+    @unittest.skipUnless(shutil.which("openssl") and shutil.which("bash"), "openssl লাগে")
+    def test_mini_ca(self):
+        o = subprocess.run(["bash", str(HERE / "mini_ca.sh")], capture_output=True, text=True).stdout.splitlines(); self.assertEqual(len(o), 5); self.assertTrue(o[0].endswith("OK")); self.assertTrue(all("error" in l for l in o[1:]))
 
 if __name__ == "__main__": unittest.main()

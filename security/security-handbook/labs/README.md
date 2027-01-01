@@ -43,6 +43,14 @@ python3 -m unittest test_labs
 | `mini_sast.py`, `race_demo.py` | Code-এ বাইরের লেখার পথ ধরা; race condition চোখে দেখা |
 | `detector_eval.py` | একই detector-এর ৪ সংস্করণ, ৮ পরিস্থিতিতে: কে কী ধরে, কত memory লাগে |
 | `repo_check.py` | Portfolio repo public করার আগে: README, test, আর Git ইতিহাসে secret (`--demo` আছে) |
+| `mini_ca.sh` | নিজের root, intermediate, server certificate, আর ৪টা চেনা ভুল (openssl) |
+| `authz_matrix.py` | API-র কে-কী-পারে: সব জোড়া চালিয়ে নিয়মের সাথে মেলানো |
+| `jit_access.py`, `access_review.py` | দরকারে সাময়িক admin; কার access থাকার কথা নয় |
+| `ca_policy.py` | Conditional Access-এর মতো নিয়মে ফাঁক খোঁজা (সরল মডেল) |
+| `canary.py` | ফাঁদ: নকল account, file আর key |
+| `playbook.py` | সীমাসহ ছোট SOAR; সত্যি কিছু block করে না |
+| `restore_point.py` | Ransomware-এর পরে কোন backup, কত ঘণ্টা |
+| `privacy_lab.py` | k-anonymity, আর hash কেন বেনামি নয় |
 | `configs/` | Firewall, SSH, auditd, Docker, Kubernetes, IAM, Terraform, CI |
 | `templates/` | Incident report, threat model, pentest finding |
 

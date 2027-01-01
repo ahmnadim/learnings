@@ -313,4 +313,60 @@ Idempotency||base||code-review|একই কাজ দুবার এলেও 
 Fail Closed||gov||code-review|যাচাই ভাঙলে দরজা বন্ধ থাকা।|Error হলে access নয়
 Portfolio||gov||projects|নিজের কাজের প্রমাণের সংগ্রহ।|GitHub-এ ৩টা project
 STAR||gov||job-prep|Interview-এ গল্প বলার ছাঁচ: পরিস্থিতি, দায়িত্ব, কাজ, ফল।|একটা ভুল থেকে শেখার গল্প
+Kernel||base||computer-basics|OS-এর ভেতরের অংশ, যে সরাসরি যন্ত্র ছোঁয় আর অনুমতি যাচাই করে।|Program file খুলতে kernel-কে বলে
+System Call||base||computer-basics|Program থেকে kernel-কে করা অনুরোধ।|open, connect
+Hexadecimal||base||computer-basics|১৬টা অঙ্কে সংখ্যা লেখা; দুই অঙ্ক = ১ byte।|255 = ff
+Encoding||base||computer-basics|Data-র রূপ বদলানো; গোপন করা নয়।|Base64
+Magic Bytes||base||computer-basics|File-এর শুরুর byte, যা আসল ধরন বলে।|PDF শুরু হয় %PDF দিয়ে
+Virtual Machine|VM|base||computer-basics|Computer-এর ভেতরে অভিনয় করা আরেকটা computer।|Lab-এর Ubuntu
+WireGuard||net||secure-network|ছোট, আধুনিক, দ্রুত VPN।|দুই server-এর সুড়ঙ্গ
+IPsec||net||secure-network|পুরনো ও বহুল ব্যবহৃত VPN মান।|দুই অফিস জোড়া
+Split Tunnel||net||secure-network|শুধু অফিসের traffic VPN দিয়ে, বাকিটা সরাসরি।|ভিডিও call সরাসরি
+802.1X||net||secure-network|তার বা Wi-Fi-তে ঢোকার আগে পরিচয় যাচাই।|Certificate দিয়ে অফিসের Wi-Fi
+Evil Twin||atk||secure-network|একই নামের নকল Wi-Fi।|“OfficeWiFi” নামে café-র পাশে
+DNSSEC||net||secure-network|DNS উত্তরে সই, যাতে জাল ধরা যায়।|RRSIG record
+Certificate Authority|CA|id||pki|যে যাচাই করে certificate-এ সই দেয়।|Let's Encrypt
+PKI|Public Key Infrastructure|id||pki|Certificate দেওয়া, যাচাই আর বাতিলের পুরো ব্যবস্থা।|Root থেকে server পর্যন্ত শিকল
+ACME||id||pki|Certificate নিজে নিজে নেওয়া ও নবায়নের protocol।|certbot
+Certificate Transparency|CT|id||pki|দেওয়া certificate-এর প্রকাশ্য log।|নিজের domain-এ অচেনা certificate ধরা
+HSM|Hardware Security Module|id||pki|এমন যন্ত্র, যার ভেতর থেকে key বেরোয় না।|Root CA-র key
+Envelope Encryption||id||pki|Data key দিয়ে data, master key দিয়ে data key ঢাকা।|KMS
+Post-Quantum Cryptography|PQC|id||pki|Quantum computer-ও ভাঙতে পারবে না বলে আশা করা algorithm।|ML-KEM
+MDM|Mobile Device Management|def||endpoint-mobile|দূর থেকে laptop ও phone-এ নিয়ম পাঠানো ও অবস্থা জানা।|হারানো phone মোছা
+Secure Boot||def||endpoint-mobile|চালুর সময় শুধু সই করা code চলতে দেওয়া।|OS-এর আগের malware ঠেকানো
+Patch Ring||def||endpoint-mobile|Update আগে অল্প যন্ত্রে, পরে সবার কাছে।|IT, ৫%, সবাই
+BYOD|Bring Your Own Device|def||endpoint-mobile|নিজের যন্ত্রে অফিসের কাজ।|নিজের phone-এ অফিসের mail
+Just-in-Time Access|JIT|id||privileged-access|দরকারের সময়টুকুর জন্য ক্ষমতা।|১ ঘণ্টার db-admin
+Break-glass Account||id||privileged-access|সংকটের জন্য রাখা জরুরি account।|MFA service বন্ধ হলে
+Joiner-Mover-Leaver|JML|id||privileged-access|যোগ, বদলি আর চাকরি ছাড়ায় access-এর জীবন।|বদলিতে পুরনো access যাওয়া
+Tier 0||id||privileged-access|যা দখল হলে সব দখল।|DC, IdP, backup
+SCIM||id||privileged-access|App-এ account নিজে নিজে তৈরি ও মোছার protocol।|চাকরি ছাড়লে SaaS বন্ধ
+BOLA|Broken Object Level Authorization|vuln||api-security|Login ঠিক, কিন্তু জিনিসটার মালিক যাচাই নেই।|অন্যের order দেখা
+Mass Assignment||vuln||api-security|পাঠানো সব ঘর অন্ধভাবে বসানো।|paid: true
+Webhook||net||api-security|ঘটনা ঘটলে অন্য system আপনার ঠিকানায় খবর পাঠায়।|Payment সফল
+Token Bucket||def||api-security|Rate limit-এর পদ্ধতি: অল্প অল্প ভরে, হঠাৎ চাপ সয়।|সেকেন্ডে ১, জমা ৫
+Entra ID||cloud||azure-entra|Microsoft-এর পরিচয় ব্যবস্থা; আগের নাম Azure AD।|M365 login
+Conditional Access||cloud||azure-entra|অবস্থা দেখে login-এর শর্ত।|অচেনা যন্ত্র হলে বন্ধ
+Managed Identity||cloud||azure-entra|Cloud resource-এর নিজের পরিচয়, secret ছাড়া।|VM থেকে Key Vault
+Consent Phishing||atk||azure-entra|ভুয়া app-কে অনুমতি দিতে ঠকানো।|“Mail পড়তে দিন” Accept
+Atomic Test||soc||purple-deception|একটা technique-এর ছোট নিরাপদ পরীক্ষা।|নতুন local user বানানো
+Honeypot||soc||purple-deception|ফাঁদ হিসেবে রাখা নকল system।|খালি IP-তে নকল server
+Honeytoken||soc||purple-deception|ফাঁদ হিসেবে রাখা নকল key, file বা account।|Wiki-তে নকল key
+Blast Radius||gov||soar|একটা ভুল বা দখলে সর্বোচ্চ কতটা ক্ষতি।|ঘণ্টায় সর্বোচ্চ ৩টা isolate
+Dry Run||soc||soar|কাজ না করে শুধু লিখে দেখানো কী করত।|দুই সপ্তাহ শুধু log
+BIA|Business Impact Analysis|gov||resilience|কোন কাজ বন্ধ থাকলে কত ক্ষতি, তার হিসাব।|Payment আগে ফিরবে
+Disaster Recovery|DR|gov||resilience|দুর্যোগের পরে IT ফেরানো।|দ্বিতীয় data center
+3-2-1 Backup||def||resilience|৩ কপি, ২ ধরনের জায়গা, ১টা দূরে।|সাথে ১টা immutable
+Risk Register||gov||grc|ঝুঁকির তালিকা, মালিক ও সিদ্ধান্তসহ।|শীর্ষ ১০ ঝুঁকি
+ISO 27001||gov||grc|Security চালানোর ব্যবস্থার আন্তর্জাতিক মান।|Certificate
+SOC 2||gov||grc|Service প্রতিষ্ঠানের control নিয়ে auditor-এর report।|Type II
+PCI DSS||gov||grc|Card data রক্ষার শর্ত।|Card নিলে লাগে
+Control||gov||grc|ঝুঁকি কমানোর যেকোনো ব্যবস্থা।|MFA
+Personal Data|PII|gov||privacy-law|যা দিয়ে মানুষ চেনা যায়, একা বা মিলিয়ে।|Phone, NID, location
+Data Minimization||gov||privacy-law|যতটুকু লাগে ততটুকুই নেওয়া।|বয়সের বদলে “১৮+”
+Pseudonymization||gov||privacy-law|নামের বদলে চিহ্ন; key থাকলে ফেরানো যায়।|HMAC
+k-anonymity||gov||privacy-law|অন্তত k জনের ভিড়ে একজন লুকানো।|k = 3
+GDPR||gov||privacy-law|EU-র ব্যক্তিগত data আইন।|৭২ ঘণ্টায় জানানো
+T-shaped Skill||gov||mastery|সব বিষয়ে ধারণা, একটায় গভীরতা।|Detection-এ গভীর
+Capstone||gov||mastery|শেখা সব একসাথে দেখানোর শেষ কাজ।|৩ VM-এর পাহারা
 `.trim().split('\n').map(l => { const [t, f, c, x, ch, d, e] = l.split('|'); return { t, f, c, x: x === 'x', ch, d, e }; });
