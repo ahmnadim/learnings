@@ -174,7 +174,7 @@ class EngineerLabs(unittest.TestCase):
         p = next(pod_gate.pods((HERE / "configs/k8s-secure-pod.yaml").read_text()))[1]; p["spec"]["initContainers"] = [{"name": "init", "image": "x"}]; self.assertTrue(pod_gate.check(p))
 
     def test_workflow(self):
-        g = lambda f: [x[0] for x in workflow_lint.lint((HERE / "configs" / f).read_text())]; self.assertEqual(g("workflow-bad.yml").count("critical"), 2); self.assertNotIn("high", g("security-pipeline.yml"))
+        g = lambda f: [x[0] for x in workflow_lint.lint((HERE / "configs" / f).read_text())]; self.assertEqual(g("workflow-bad.yml").count("critical"), 2); self.assertEqual(g("security-pipeline.yml"), [])
 
     def test_sast(self):
         got = {(f, c) for _, f, c, _ in mini_sast.scan((HERE / "vuln_shop.py").read_text(), ["q"])}

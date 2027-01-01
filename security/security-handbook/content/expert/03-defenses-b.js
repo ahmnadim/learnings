@@ -144,7 +144,7 @@ def blind_index(phone, key):                       # key encryption-এর key �
 k = b"demo-only-32-byte-key-from-a-kms"
 print(blind_index("+880 1700-000007", k) == blind_index("01700000007", k))
 # table: phone_enc (AES-GCM), phone_bidx (index)।  WHERE phone_bidx = ?`, 'True')}
-<p>সাধারণ SHA-256 কেন নয়, HMAC কেন? বাংলাদেশের মোবাইল নম্বর সম্ভব মাত্র কয়েকশো কোটি। সব হিসাব করে table বানানো একটা laptop-এর কাজ। গোপন key থাকলে সেটা আর হয় না।</p>
+<p>সাধারণ SHA-256 কেন নয়, HMAC কেন? বাংলাদেশের মোবাইল নম্বর সম্ভব মোটে ৭০ কোটির মতো (<code>013</code> থেকে <code>019</code>, তারপর ৮ অঙ্ক)। সব হিসাব করে table বানানো একটা laptop-এর কাজ। গোপন key থাকলে সেটা আর হয় না।</p>
 <h2>নিজেকে বাঁচানোর সীমা</h2>
 ${code('sql', R`
 ALTER ROLE shop_app SET statement_timeout = '5s';

@@ -79,7 +79,7 @@ ${tbl(['সময়', 'কী ঘটল', 'Kill chain', 'কোথায় দ
   ['মঙ্গল ২:১৫', 'সালমার PC থেকে ১৪টা host-এর port 445', 'Discovery, Lateral Movement', 'Network → Lateral Movement'],
   ['মঙ্গল ২:৪০', '<code>svc_backup</code> account দিয়ে file server-এ login', 'Credential Access', 'Identity log (4624)'],
   ['মঙ্গল ৩:১০', '২২ GB একটা .7z file তৈরি', 'Collection', 'EDR'],
-  ['মঙ্গল ৩:৩০', 'বাইরের IP-তে বড় upload শুরু', 'Exfiltration', 'Network → Data Exfiltration, Firewall']])}
+  ['মঙ্গল ৩:৩০', 'বাইরের IP-তে বড় upload শুরু', 'Exfiltration', 'Network → Data Exfiltration, Firewall']], 'শেষ তিন সারি (২:৪০ থেকে) হলো কেউ না থামালে যা হতো। নিচে দেখুন আপনি কখন থামালেন')}
 <h2>মঙ্গলবার ২:১৭: আপনার পর্দায় প্রথম alert</h2>
 <pre><code>[High] Lateral Movement (T1021)   Confidence 80%
 10.20.4.31 → ১৪টা internal host, SMB/445, ৩ মিনিটে
@@ -122,10 +122,10 @@ body: `
 <p>এতদূর এসেছেন, দারুণ! এখন পড়া থেকে <b>করা</b>-য় যাওয়ার পালা। Security শেখা সাঁতারের মতো, বই পড়ে শুরু হয়, পানিতে নামলে শেখা হয়।</p>
 <h2>৯০ দিনের পরিকল্পনা</h2>
 ${tbl(['সময়', 'কী করবেন', 'প্রমাণ যে শিখেছেন'], [
-  ['<b>দিন ১-৩৫</b>', 'ভাগ ১-৬: দিনে এক অধ্যায়ের সহজ অংশ + quiz। সাথে ১০টা flashcard', 'সব quiz-এ অন্তত ২/৩'],
-  ['<b>দিন ৩৬-৫০</b>', 'ভাগ ৭-এর <a href="#/ch/linux">Linux</a>, <a href="#/ch/packets">packet</a> আর <a href="#/ch/scripting">Python</a>, lab-সহ', 'একটা DNS আর একটা TLS handshake চিনতে পারা'],
-  ['<b>দিন ৫১-৭০</b>', 'Lab: OWASP Juice Shop, TryHackMe-র শুরুর path', '১০টা challenge, প্রতিটার ৫ লাইনের নোট'],
-  ['<b>দিন ৭১-৯০</b>', 'SOC অনুশীলন: demo বা lab পরিবেশে alert triage', '১০টা লিখিত triage নোট, ১টা পূর্ণ case study']])}
+  ['<b>দিন ১-৪৬</b>', 'ভাগ ১-৬: দিনে এক অধ্যায়ের সহজ অংশ + quiz। সাথে ১০টা flashcard', 'সব quiz-এ অন্তত ২/৩'],
+  ['<b>দিন ৪৭-৬০</b>', 'ভাগ ৭-এর <a href="#/ch/linux">Linux</a>, <a href="#/ch/packets">packet</a> আর <a href="#/ch/scripting">Python</a>, lab-সহ', 'একটা DNS আর একটা TLS handshake চিনতে পারা'],
+  ['<b>দিন ৬১-৭৫</b>', 'Lab: OWASP Juice Shop, TryHackMe-র শুরুর path', '১০টা challenge, প্রতিটার ৫ লাইনের নোট'],
+  ['<b>দিন ৭৬-৯০</b>', 'SOC অনুশীলন: demo বা lab পরিবেশে alert triage', '১০টা লিখিত triage নোট, ১টা পূর্ণ case study']])}
 <h2>বিনামূল্যের lab</h2>
 <ul><li><b>OWASP Juice Shop:</b> ইচ্ছে করে দুর্বল বানানো দোকান, নিজের computer-এ চলে।</li><li><b>PortSwigger Web Security Academy:</b> Web attack শেখার সেরা বিনামূল্যের জায়গা।</li><li><b>TryHackMe / Hack The Box:</b> ধাপে ধাপে lab। কিছু বিনামূল্যে, কিছু টাকা লাগে।</li><li><b>Wazuh:</b> Open source SIEM/XDR। নিজের দুইটা virtual machine-এ বসিয়ে দেখুন agent কীভাবে কাজ করে।</li><li><b>MITRE ATT&amp;CK</b> আর <b>CISA KEV:</b> প্রতি সপ্তাহে একবার দেখুন।</li></ul>
 ${lab('নিজের ছোট SOC', '<ol><li>VirtualBox-এ দুইটা VM: একটায় Wazuh server, একটায় Ubuntu + agent।</li><li>Ubuntu-তে ইচ্ছে করে ১০ বার ভুল password দিন।</li><li>Dashboard-এ brute force alert খুঁজুন।</li><li>একটা triage নোট লিখুন।</li></ol><p>VM-এর network “host-only” রাখুন, যেন বাইরে কিছু না যায়।</p>')}

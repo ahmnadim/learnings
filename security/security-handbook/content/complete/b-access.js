@@ -223,7 +223,7 @@ ${flow([['বাছুন', 'Threat intel থেকে একটা technique', 
 <p>“ধরা পড়েনি” লিখলে কিছু ঠিক করা যায় না। পাঁচটা স্তরে ভাগ করুন:</p>
 ${code('python', R`
 STAGE = ("আটকেছে", "log এলো", "alert হলো", "৩০ মিনিটে মানুষ দেখল", "ঠিক সিদ্ধান্ত")
-T = {"T1053.005 scheduled task": (0, 1, 1, 1, 1), "T1136.001 নতুন local user": (0, 1, 0, 0, 0), "T1070.001 log মোছা": (0, 1, 1, 0, 0),
+T = {"T1053.005 scheduled task": (0, 1, 1, 1, 1), "T1136.001 নতুন local user": (0, 1, 0, 0, 0), "T1685.005 log মোছা": (0, 1, 1, 0, 0),
      "T1059.001 encoded PowerShell": (0, 0, 0, 0, 0), "T1566.001 attachment": (1, 1, 1, 1, 1)}
 FIX = ("log চালু করুন", "rule লিখুন", "severity বা কাজের ভাগ দেখুন", "playbook ঠিক করুন")
 for name, r in T.items():
@@ -232,7 +232,7 @@ for name, r in T.items():
 print("rule আছে:", sum(r[2] for r in T.values()), "/ 5 | শেষ পর্যন্ত কাজ করেছে:", sum(r[4] for r in T.values()), "/ 5")`, R`
 T1053.005 scheduled task         ঠিক আছে
 T1136.001 নতুন local user        থেমেছে “alert হলো”-এর আগে -> rule লিখুন
-T1070.001 log মোছা               থেমেছে “৩০ মিনিটে মানুষ দেখল”-এর আগে -> severity বা কাজের ভাগ দেখুন
+T1685.005 log মোছা               থেমেছে “৩০ মিনিটে মানুষ দেখল”-এর আগে -> severity বা কাজের ভাগ দেখুন
 T1059.001 encoded PowerShell     থেমেছে “log এলো”-এর আগে -> log চালু করুন
 T1566.001 attachment             ঠিক আছে
 rule আছে: 3 / 5 | শেষ পর্যন্ত কাজ করেছে: 2 / 5`)}

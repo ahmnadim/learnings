@@ -199,11 +199,10 @@ configs/workflow-bad.yml: 5টা
    high     permissions লেখা নেই: GITHUB_TOKEN repo-র default অধিকার পায়
    medium   test: actions/checkout@v4 commit SHA-তে বাঁধা নয়
    medium   test: "Install tool" internet থেকে script সরাসরি চালায়
-configs/security-pipeline.yml: 3টা
-   medium   scan: actions/checkout@v4 commit SHA-তে বাঁধা নয়
-   low      scan: "Secret scan" :latest image, কাল বদলে যেতে পারে
-   low      scan: "Dependency and config scan" :latest image, কাল বদলে যেতে পারে`)}
-<p>হ্যাঁ, এই বইয়ের নিজের উদাহরণেও তিনটা ফল। পড়ার সুবিধার জন্য <code>@v4</code> রাখা, আর file-এ সেটা লেখাও আছে। নিজের repo-তে পুরো SHA দিন, আর Dependabot বা Renovate-কে সেই SHA হালনাগাদ করতে দিন। আসল কাজে <b>zizmor</b> চালান; সে আরও অনেক ভুল চেনে।</p>
+configs/security-pipeline.yml: 0টা`)}
+<p>বইয়ের pipeline-এ এখন শূন্য, কিন্তু সবসময় ছিল না। প্রথম সংস্করণে এখানে তিনটা ফল আসত: <code>@v4</code> আর দুটো <code>:latest</code>, “পড়ার সুবিধার জন্য”। তারপর দেখুন কী হলো।</p>
+${story('সত্যি ঘটনা: পাহারাদারই চোর, Trivy, মার্চ ২০২৬', 'Trivy একটা খুব জনপ্রিয় security scanner। ১৯ মার্চ আগের এক ঘটনার বাকি থেকে যাওয়া চাবি দিয়ে attacker-রা তার খারাপ একটা version (0.69.4) ছাড়ে, আর <code>trivy-action</code>-এর প্রায় সব version tag ঘুরিয়ে দেয় গোপন তথ্য চুরির code-এর দিকে। কয়েক দিন পরে Docker Hub-এও খারাপ image (0.69.5, 0.69.6) আসে। যারা tag ব্যবহার করত, তাদের pipeline নিজে থেকেই সেটা চালিয়েছে। যারা পুরো SHA দিয়ে বেঁধেছিল, তাদের action বদলায়নি। (CVE-2026-33634, Aqua-র advisory GHSA-69fq-xp46-6x23।)')}
+<p>তিনটা শিক্ষা: <b>security tool-ও dependency</b>, আর তার হাতে প্রায়ই সব চাবি থাকে; SHA বা digest দিয়ে বাঁধুন, আর Renovate বা Dependabot-কে কয়েক দিন পুরনো version-এ হালনাগাদ করতে দিন; আর চাবি বদলালে <b>সব একসাথে</b>, নইলে একটা বাকি থাকলেই আবার ঢোকে। আসল কাজে workflow দেখতে <b>zizmor</b> চালান; সে আরও অনেক ভুল চেনে।</p>
 <p>মজার একটা ফাঁদ, lint-এর code-এ আছে: YAML-এর পুরনো নিয়মে <code>on</code> মানে <code>true</code>! Python-এর parser workflow-এর <code>on:</code> কে <code>True</code> নামের ঘর বানায়। যে scanner এটা জানে না, সে চুপচাপ কিছুই পায় না।</p>
 <h2>Secret ছাড়া deploy: OIDC-র ভেতরে</h2>
 ${seq(['Workflow', 'GitHub', 'AWS'], [[0, 1, 'আমার পরিচয়পত্র দাও'], [1, 0, 'সই করা token, ৫ মিনিট'], [0, 2, 'এই token, এই role চাই'], [2, 2, 'সই, aud, sub মেলে?'], [2, 0, '১ ঘণ্টার credential', 'good']], 'কোথাও দীর্ঘমেয়াদি key জমা নেই, তাই চুরিরও কিছু নেই')}

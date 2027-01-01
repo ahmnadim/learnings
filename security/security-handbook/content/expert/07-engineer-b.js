@@ -326,7 +326,7 @@ d, s = browser_signs("r4nd", "https://bank-login.example"); print(server("r4nd",
 ${lab('পাহারা খুলে দেখুন', `<ol><li><code>oauth_flow.py</code> থেকে একটা একটা করে <code>need(…)</code> মুছুন। আটটা পরিস্থিতির কোনটা “চলল” হয়ে যায়? একটা table বানান: পাহারা → যা ভাঙে।</li><li>Code-এর মেয়াদ ৬০ সেকেন্ড। মেয়াদ পেরোনো code-এর জন্য test লিখুন (<code>time.time</code> বদলে)।</li><li>নিজের Google/Microsoft account-এ কোন কোন app-এর সম্মতি আছে? কোন scope? অচেনাগুলো সরান।</li><li>একটা offboarding checklist লিখুন: ১০টা জায়গা, প্রতিটার মালিক আর যাচাই।</li></ol>`)}`,
 iv: [
   ['PKCE থাকলে state কি আর লাগে?', 'PKCE code চুরি ঠেকায়, আর ঠিকমতো session-এ বাঁধা থাকলে অনেক CSRF-ও; OAuth BCP (RFC 9700) সেটা মানে, যদি server-এর PKCE support নিশ্চিত জানা থাকে। বাস্তবে state (ও OIDC nonce) রাখা সস্তা, বাড়তি নিরাপত্তা।'],
-  ['MFA থাকতেও account দখল হলো। কীভাবে সম্ভব?', 'MFA-র পরের session/token চুরি (AiTM proxy, infostealer), device code phishing, OAuth consent, push fatigue, help desk recovery। Phishing-resistant MFA, device শর্ত, token binding, session বাতিল।'],
+  ['Token বা session চুরি হলে MFA কেন বাঁচায় না?', 'MFA-র পরের session/token চুরি (AiTM proxy, infostealer), device code phishing, OAuth consent, push fatigue, help desk recovery। Phishing-resistant MFA, device শর্ত, token binding, session বাতিল।'],
   ['Browser app-এ token কোথায় রাখবেন?', 'সেরা: BFF, token server-এ, browser-এ HttpOnly Secure SameSite cookie। না পারলে access token memory-তে ছোট মেয়াদে, refresh rotation-সহ; localStorage-এ নয়। XSS ঠেকানো তবু মূল কাজ।']
 ]});
 })();
