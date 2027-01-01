@@ -82,7 +82,7 @@ class Shop(BaseHTTPRequestHandler):
     def p_change_email(self, db, q):
         me = self.me()
         if not me or self.command != "POST": return self.send(401, "login করুন")
-        if self.safe and not secrets.compare_digest(q.get("csrf", ""), me["csrf"]): return self.send(403, "CSRF token নেই")
+        if self.safe and not secrets.compare_digest(q.get("csrf", "").encode(), me["csrf"].encode()): return self.send(403, "CSRF token নেই")
         me["email"] = q["email"]; self.send(200, "নতুন email: " + html.escape(me["email"]))
 
 

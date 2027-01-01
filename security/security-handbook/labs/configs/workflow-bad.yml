@@ -1,0 +1,13 @@
+# ইচ্ছে করে খারাপ: workflow_lint.py দিয়ে পরীক্ষার জন্য। ব্যবহার করবেন না।
+name: pr-check
+on: pull_request_target
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.event.pull_request.head.sha }}"}
+      - name: Greet
+        run: echo "ধন্যবাদ, ${{ github.event.pull_request.title }}"
+      - name: Install tool
+        run: curl -s https://tool.example/install.sh | bash

@@ -1,6 +1,6 @@
 # Labs
 
-বইয়ের সব হাতে-কলমে কাজ এখানে। Python 3.10+ লাগবে; শুধু `mini_sigma.py`-এর জন্য `pip install pyyaml`।
+বইয়ের সব হাতে-কলমে কাজ এখানে। Python 3.10+ লাগবে; YAML পড়া lab-গুলোর জন্য (`mini_sigma.py`, `correlate.py`, `rule_quality.py`, `pod_gate.py`, `workflow_lint.py`) `pip install pyyaml`, আর বইয়ের সই ও passkey-র উদাহরণে `pip install cryptography`।
 
 ```bash
 git clone https://github.com/ahmnadim/learnings.git
@@ -30,6 +30,17 @@ python3 -m unittest test_labs
 | `firewall_lab.sh` | আলাদা network namespace-এ আসল nftables (Linux) |
 | `overflow.c` | Memory ভুল, আর compiler-এর পাহারা (gcc) |
 | `port_scan.py`, `vuln_shop.py` | শুধু নিজের যন্ত্রে (127.0.0.1): port-এর অবস্থা, আর ইচ্ছা করে দুর্বল দোকান; `--safe` দিলে সারানোটা |
+| `proc_triage.py` | `/proc` থেকে অদ্ভুত process খোঁজা, মোছা program উদ্ধার (Linux) |
+| `access_check.py` | Windows-এর ACL, UAC আর integrity level কীভাবে সিদ্ধান্ত নেয় |
+| `tls_hello.py` | TLS ClientHello হাতে পড়া, JA4 বানানো |
+| `log_pipeline.py` | মাঝখানে crash করেও log না হারানো, দুবার না লেখা |
+| `rule_quality.py` | একটা rule-এর চার সংস্করণের precision ও recall |
+| `carve.py` | মোছা file শুধু byte দেখে ফেরানো |
+| `oauth_flow.py` | পুরো OAuth/OIDC flow: PKCE, state, refresh rotation |
+| `iam_eval.py` | AWS IAM-এর সিদ্ধান্তের ক্রম, ছোট করে |
+| `mini_container.sh`, `pod_gate.py` | Docker ছাড়া হাতে container (Linux); Kubernetes-এর দারোয়ান |
+| `workflow_lint.py` | GitHub Actions-এর চেনা ভুল |
+| `mini_sast.py`, `race_demo.py` | Code-এ বাইরের লেখার পথ ধরা; race condition চোখে দেখা |
 | `configs/` | Firewall, SSH, auditd, Docker, Kubernetes, IAM, Terraform, CI |
 | `templates/` | Incident report, threat model, pentest finding |
 

@@ -1,0 +1,16 @@
+# ইচ্ছে করে খারাপ: pod_gate.py দিয়ে পরীক্ষার জন্য। কোনো cluster-এ চালাবেন না।
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: bad-web}
+spec:
+  selector: {matchLabels: {app: bad}}
+  template:
+    metadata: {labels: {app: bad}}
+    spec:
+      hostNetwork: true
+      volumes:
+        - {name: root, hostPath: {path: /}}
+      containers:
+        - name: web
+          image: registry.example/web
+          securityContext: {privileged: true}

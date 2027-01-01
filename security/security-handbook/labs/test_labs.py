@@ -4,6 +4,7 @@ import csv, http.client, json, threading, unittest, warnings
 from pathlib import Path
 from urllib.parse import quote, urlencode
 import agent_gate, attack_path, correlate, crypto_lab, file_triage, mini_dlp, mini_ids, mini_sca, mini_waf, packet_decode, risk_sim, vuln_shop
+import access_check, carve, iam_eval, log_pipeline, mini_sast, oauth_flow, pod_gate, proc_triage, race_demo, rule_quality, tls_hello, workflow_lint
 import beacon_hunter, dns_tunnel, flow_hunts, jwt_demo, make_data, mini_sigma, password_hash, query, sqli_demo, ssh_bruteforce, vuln_priority, web_log
 
 D, HERE = Path(__file__).parent / "data", Path(__file__).parent
@@ -134,6 +135,52 @@ class ShopTest(unittest.TestCase):
         for safe in (False, True):
             self.assertIn("blue shirt", self.ask(safe, "/search?q=shirt")[1]); self.assertEqual(self.ask(safe, "/login", {"user": "rina", "password": "Rina-lab-pass"})[0], 200)
             self.assertIn("rina", self.ask(safe, "/invoice?id=101", cookie=self.cookie)[1])
+
+    def test_csrf_token_in_bangla_is_refused_not_crash(self):
+        self.ask(True, "/login", {"user": "rina", "password": "Rina-lab-pass"}); self.assertEqual(self.ask(True, "/change-email", {"email": "x", "csrf": "ভুল"}, self.cookie)[0], 403)
+
+
+class EngineerLabs(unittest.TestCase):
+    @unittest.skipUnless(Path("/proc/self/exe").exists(), "Linux লাগে")
+    def test_proc(self):
+        i, r, same = proc_triage.demo(); self.assertEqual(len(r), 2); self.assertTrue(same)
+        base = {"exe": "/usr/bin/sleep", "cmd": "sleep 5"}; self.assertEqual(proc_triage.reasons(base), [])
+        self.assertTrue(proc_triage.reasons(base | {"cmd": "[kworker/0:1]"})); self.assertEqual(proc_triage.reasons({"exe": "", "cmd": ""}), [])
+
+    def test_windows_access(self): self.assertEqual([access_check.check(t, a, w)[0] for _, t, a, w in access_check.CASES], [True, False, False, True, False, True, False, True])
+    def test_low_integrity_cannot_write(self): self.assertFalse(access_check.check({"groups": {"Users"}, "level": "low"}, access_check.parse("D:(A;;F;;;BU)"), ["write"])[0])
+
+    def test_ja4(self):
+        self.assertEqual(tls_hello.h12("002f,0035,009c,009d,1301,1302,1303,c013,c014,c02b,c02c,c02f,c030,cca8,cca9"), "8daaf6152771")     # FoxIO-র প্রকাশিত উদাহরণ
+        a, b = (tls_hello.parse(tls_hello.hello(sni=s)) for s in ("a.example", "b.example")); self.assertEqual((a["sni"], b["sni"]), ("a.example", "b.example")); self.assertEqual(tls_hello.ja4(a), tls_hello.ja4(b))
+
+    def test_pipeline(self):
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()): self.assertEqual([log_pipeline.demo(s) for s in (False, True)], [(13, 10), (10, 10)])
+
+    def test_rule_quality(self):
+        g = [rule_quality.grade(d) for d in rule_quality.V.values()]; self.assertEqual(g[0][:3], (2, 340, 2)); self.assertEqual(g[-1][:3], (4, 0, 0))
+
+    def test_carve(self):
+        d, known = carve.demo(); r = [(known.get(carve.sha(x)), ok) for _, x, ok in carve.carve(d.raw)]; self.assertEqual(r, [("a.png", True), (None, False)])
+
+    def test_oauth(self): r = [x[1][:3] for x in oauth_flow.tries()]; self.assertEqual((r[0], set(r[1:]), len(r)), ("চলল"[:3], {"আটকাল"[:3]}, 8))
+    def test_iam(self): self.assertEqual([c[1][0] for c in iam_eval.CASES], ["ALLOW", "DENY", "DENY", "DENY", "DENY", "DENY", "ALLOW", "DENY"])
+
+    def test_pod(self):
+        g = lambda f: [len(pod_gate.check(p)) for _, p in pod_gate.pods((HERE / "configs" / f).read_text())]; self.assertEqual(g("k8s-secure-pod.yaml"), [0]); self.assertEqual(g("k8s-bad-pod.yaml"), [10])
+        p = next(pod_gate.pods((HERE / "configs/k8s-secure-pod.yaml").read_text()))[1]; p["spec"]["initContainers"] = [{"name": "init", "image": "x"}]; self.assertTrue(pod_gate.check(p))
+
+    def test_workflow(self):
+        g = lambda f: [x[0] for x in workflow_lint.lint((HERE / "configs" / f).read_text())]; self.assertEqual(g("workflow-bad.yml").count("critical"), 2); self.assertNotIn("high", g("security-pipeline.yml"))
+
+    def test_sast(self):
+        got = {(f, c) for _, f, c, _ in mini_sast.scan((HERE / "vuln_shop.py").read_text(), ["q"])}
+        for want in (("p_search", "CWE-89"), ("p_search", "CWE-79"), ("p_file", "CWE-22"), ("p_fetch", "CWE-918")): self.assertIn(want, got)
+        self.assertFalse([x for x in got if x[0] == "p_invoice"])                                     # IDOR ধরতে পারে না: এটাই সীমা
+        self.assertEqual(mini_sast.scan("def f(q):\n c.execute('SELECT ?', (q,))\n n=int(q)\n eval(n)", ["q"]), [])
+
+    def test_race(self): self.assertEqual(race_demo.run(race_demo.atomic), 1); self.assertGreater(race_demo.run(race_demo.check_then_act), 1)
 
 
 if __name__ == "__main__": unittest.main()
