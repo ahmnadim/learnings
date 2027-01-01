@@ -6,6 +6,12 @@ window.HB = {
     c.body += '<div class="dv"><b>🔧 Engineer level</b><span>এখান থেকে কাজের গভীরতা শুরু: ভেতরের কলকব্জা, আসল command, log আর lab। প্রথমবার পড়লে এটুকু বাদ দিয়ে পরের অধ্যায়ে যেতে পারেন, পরে ফিরে আসবেন।</span></div>' + d.body;
     c.iv = (c.iv || []).concat(d.iv || []); c.quiz = c.quiz.concat(d.quiz || []); c.goals = c.goals.concat(d.goals || []); c.sum = c.sum.concat(d.sum || []);
   },
+  /* তৃতীয় স্তর: ভেতরের যন্ত্রপাতি আর পুরো কাজ। “যেসব ভুল সবাই করে”-র ঠিক আগে বসে। HB.more('firewall', { body, iv }) */
+  more(id, d) {
+    const c = this.chapters.find(x => x.id === id), k = '<h2>যেসব ভুল সবাই করে</h2>', i = c.body.lastIndexOf(k), at = i < 0 ? c.body.length : i;
+    c.body = c.body.slice(0, at) + '<div class="dv dv3"><b>🔬 গভীরে</b><span>জিনিসটা ভেতরে ঠিক কীভাবে চলে, কোথায় ভাঙে, আর পেশাদাররা কীভাবে সামলায়। ধীরে পড়ুন, command নিজে চালান।</span></div>' + d.body + c.body.slice(at);
+    c.iv = (c.iv || []).concat(d.iv || []); c.sum = c.sum.concat(d.sum || []);
+  },
   parts: [
     { t: 'ভাগ ১: ভিত্তি', d: 'Security, network, encryption আর পরিচয়: এই চারটা বুঝলে বাকি সব সহজ।' },
     { t: 'ভাগ ২: আক্রমণ কীভাবে হয়', d: 'চোর কীভাবে ভাবে সেটা না জানলে ঘর পাহারা দেওয়া যায় না।' },

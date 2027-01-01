@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """সব lab ঠিক উত্তর দেয় কি না যাচাই করে।  চালান: python3 -m unittest -v test_labs"""
-import csv, json, unittest
+import csv, http.client, json, threading, unittest, warnings
 from pathlib import Path
+from urllib.parse import quote, urlencode
+import agent_gate, attack_path, correlate, crypto_lab, file_triage, mini_dlp, mini_ids, mini_sca, mini_waf, packet_decode, risk_sim, vuln_shop
 import beacon_hunter, dns_tunnel, flow_hunts, jwt_demo, make_data, mini_sigma, password_hash, query, sqli_demo, ssh_bruteforce, vuln_priority, web_log
 
 D, HERE = Path(__file__).parent / "data", Path(__file__).parent
 rows = lambda n: list(csv.DictReader(open(D / n)))
+
+
+
+def setUpModule(): warnings.simplefilter("ignore", ResourceWarning)
 
 
 class Labs(unittest.TestCase):
@@ -60,6 +66,74 @@ class Labs(unittest.TestCase):
     def test_jwt(self):
         t = jwt_demo.issue({"sub": "a", "aud": "x", "exp": 1})
         with self.assertRaises(ValueError): jwt_demo.read_good(t, "x")
+
+
+    def test_risk(self):
+        now, after = [risk_sim.summary(risk_sim.simulate(f, 10, 200, 4000)) for f in (.25, .1)]; self.assertGreater(now["avg"], after["avg"])
+
+    def test_packet_decode(self):
+        d = [packet_decode.decode(*p) for p in packet_decode.packets(D / "capture.pcap")]
+        self.assertEqual(len(d), 28); self.assertEqual(d[2]["flags"], ["SYN"]); self.assertTrue(any(b"password=" in x["data"] for x in d))
+
+    def test_crypto(self): a = crypto_lab.dh(23, 5, 6, 15); self.assertEqual(a, (8, 19, 2, 2))
+
+    def test_attack_path(self):
+        self.assertEqual(attack_path.path(attack_path.EDGES, "salma")[-1], "Domain Admins")
+        self.assertEqual(attack_path.exposed([e for e in attack_path.EDGES if e[:2] != ("FS01", "svc_backup")]), [])
+
+    def test_triage(self):
+        import os
+        self.assertEqual(file_triage.triage(b"MZ" + os.urandom(4000))["type"], "Windows program"); self.assertGreater(file_triage.entropy(os.urandom(4000)), 7.2); self.assertEqual(file_triage.triage(b"hello")["hints"], {})
+
+    def test_waf(self):
+        for bad in ("1%2527%2520UNION%2520SELECT%2520x", "..%252f..%252fetc/passwd"): self.assertGreaterEqual(mini_waf.score(bad)[0], 5)
+        for ok in ("O'Brien", "blue shirt", "how to select a union rep"): self.assertLess(mini_waf.score(ok)[0], 5)
+
+    def test_ids(self):
+        s = mini_ids.CASES["টুকরো করে"]; self.assertFalse(mini_ids.per_packet(s)); self.assertIn(mini_ids.SIG, mini_ids.reassemble(s))
+
+    def test_dlp(self): self.assertEqual(mini_dlp.scan("Visa 4111 1111 1111 1111"), [("1111", "high")]); self.assertEqual(mini_dlp.scan("no 4111111111111112"), [])
+
+    def test_sca(self): self.assertTrue(all(r[3] for r in mini_sca.check(open(HERE / "configs/60-hardening.conf").read()))); self.assertFalse(all(r[3] for r in mini_sca.check("")))
+
+    def test_correlate(self): self.assertEqual([(i["user"], len(i["alerts"])) for i in correlate.incidents(correlate.alerts())], [("svc_backup", 4), ("old-contractor", 3), ("salma", 3)])
+
+    def test_agent(self): self.assertEqual(agent_gate.run(2, False)[0][2], "allow"); self.assertTrue(agent_gate.run(2, True)[0][2].startswith("deny"))
+
+
+class ShopTest(unittest.TestCase):
+    """একই আক্রমণ দুই দোকানে: দুর্বলটায় সফল, সারানোটায় ব্যর্থ।"""
+    def setUp(self):
+        self.s = {}
+        for safe in (False, True):
+            self.s[safe] = vuln_shop.serve(0, safe); threading.Thread(target=self.s[safe].serve_forever, daemon=True).start()
+
+    def tearDown(self): [(s.shutdown(), s.server_close()) for s in self.s.values()]
+
+    def ask(self, safe, path, form=None, cookie=""):
+        c = http.client.HTTPConnection("127.0.0.1", self.s[safe].server_port, timeout=5)
+        c.request("POST" if form is not None else "GET", path, urlencode(form) if form is not None else None, {"Cookie": cookie})
+        r = c.getresponse(); b = r.read().decode(); self.cookie = (r.getheader("Set-Cookie") or "").split(";")[0]; c.close(); return r.status, b
+
+    def both(self, path, needle, form=None, login=None):
+        out = []
+        for safe in (False, True):
+            k = ""
+            if login: self.ask(safe, "/login", {"user": login[0], "password": login[1]}); k = self.cookie
+            out.append(needle in self.ask(safe, path, form, k)[1])
+        self.assertEqual(out, [True, False], path)
+
+    def test_sqli_union(self): self.both("/search?q=" + quote("zzz' UNION SELECT name, password FROM users -- "), "Admin-lab-pass")
+    def test_sqli_login(self): self.both("/login", "স্বাগতম admin", {"user": "admin' -- ", "password": "x"})
+    def test_xss(self): self.both("/search?q=" + quote("<script>alert(1)</script>"), "<script>alert")
+    def test_idor(self): self.both("/invoice?id=102", "karim", login=("rina", "Rina-lab-pass"))
+    def test_traversal(self): self.both("/file?name=../vuln_shop.py", "vuln_shop")
+    def test_ssrf(self): self.both("/fetch?url=" + quote(f"http://127.0.0.1:{self.s[False].server_port}/internal"), "db_password")
+    def test_csrf(self): self.both("/change-email", "x@evil.example", {"email": "x@evil.example"}, ("rina", "Rina-lab-pass"))
+    def test_normal_use_still_works(self):
+        for safe in (False, True):
+            self.assertIn("blue shirt", self.ask(safe, "/search?q=shirt")[1]); self.assertEqual(self.ask(safe, "/login", {"user": "rina", "password": "Rina-lab-pass"})[0], 200)
+            self.assertIn("rina", self.ask(safe, "/invoice?id=101", cookie=self.cookie)[1])
 
 
 if __name__ == "__main__": unittest.main()
