@@ -51,6 +51,12 @@ python3 -m unittest test_labs
 | `playbook.py` | সীমাসহ ছোট SOAR; সত্যি কিছু block করে না |
 | `restore_point.py` | Ransomware-এর পরে কোন backup, কত ঘণ্টা |
 | `privacy_lab.py` | k-anonymity, আর hash কেন বেনামি নয় |
+| `wg_lab.sh` | আসল WireGuard দুটো আলাদা network-এ: নকল IP, MTU, অচেনা key (Linux, root ছাড়া) |
+| `ct_log.py` | Certificate Transparency-র Merkle tree আর প্রমাণ |
+| `effective_access.py` | কাগজের admin বনাম আসল admin: ক্ষমতার পথ আর choke point |
+| `api_inventory.py` | OpenAPI তালিকা বনাম log: অলেখা API খোঁজা |
+| `signin_hunt.py` | বানানো sign-in log-এ চুরি করা session |
+| `durable_playbook.py` | Playbook মাঝপথে মরলে আবার চালানো, দুবার কাজ না করে |
 | `configs/` | Firewall, SSH, auditd, Docker, Kubernetes, IAM, Terraform, CI |
 | `templates/` | Incident report, threat model, pentest finding |
 

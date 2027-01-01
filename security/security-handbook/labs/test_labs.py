@@ -4,6 +4,7 @@ import csv, http.client, json, shutil, subprocess, threading, unittest, warnings
 from pathlib import Path
 from urllib.parse import quote, urlencode
 import agent_gate, attack_path, correlate, crypto_lab, file_triage, mini_dlp, mini_ids, mini_sca, mini_waf, packet_decode, risk_sim, vuln_shop
+import api_inventory, ct_log, durable_playbook, effective_access, signin_hunt
 import access_review, authz_matrix, ca_policy, canary, jit_access, playbook, privacy_lab, restore_point
 import access_check, carve, detector_eval, iam_eval, log_pipeline, mini_sast, oauth_flow, pod_gate, proc_triage, race_demo, repo_check, rule_quality, tls_hello, workflow_lint
 import beacon_hunter, dns_tunnel, flow_hunts, jwt_demo, make_data, mini_sigma, password_hash, query, sqli_demo, ssh_bruteforce, vuln_priority, web_log
@@ -231,5 +232,25 @@ class ProgramLabs(unittest.TestCase):
     @unittest.skipUnless(shutil.which("openssl") and shutil.which("bash"), "openssl লাগে")
     def test_mini_ca(self):
         o = subprocess.run(["bash", str(HERE / "mini_ca.sh")], capture_output=True, text=True).stdout.splitlines(); self.assertEqual(len(o), 5); self.assertTrue(o[0].endswith("OK")); self.assertTrue(all("error" in l for l in o[1:]))
+
+class DeeperProgramLabs(unittest.TestCase):
+    """“গভীরে” অংশের lab: certificate log, access-এর পথ, API তালিকা, sign-in, টেকসই playbook"""
+    def test_ct_log(self):
+        for n in (1, 2, 3, 7, 8, 9, 100):
+            ds = [str(i).encode() for i in range(n)]; top = ct_log.root(ds)
+            for i in range(n): self.assertTrue(ct_log.verify(ds[i], ct_log.proof(i, ds), top)); self.assertFalse(ct_log.verify(b"x", ct_log.proof(i, ds), top))
+        self.assertEqual(ct_log.root([b"", b"\0"]).hex(), "fac54203e7cc696cf0dfcb42c92a1d9dbaf70ad9e621f4bd8d98662f00e3c125")     # Google-এর CT পরীক্ষার পরিচিত মান
+
+    def test_effective_access(self):
+        p = effective_access.paths(); self.assertEqual(set(p), {"karim", "nila", "svc-deploy", "tuhin"}); self.assertEqual(effective_access.choke(p)[0][0], 2)
+
+    def test_api_inventory(self):
+        s, dead = api_inventory.compare(); self.assertEqual({k[1] for k, *_ in s}, {"/v1/orders/{id}", "/v2/users/{id}", "/v2/internal/export"}); self.assertEqual(dead, [("DELETE", "/v2/sessions/{id}")])
+
+    def test_signin_hunt(self): self.assertEqual([(u, s) for s, u, _ in signin_hunt.hunt()], [("rina", 110), ("salma", 30), ("karim", 0)])
+
+    def test_durable_playbook(self):
+        (_, again, third, calls, real), bad = durable_playbook.story(True), durable_playbook.story(False)
+        self.assertEqual((again[0], third, calls, real), ("isolate", [], 2, 1)); self.assertEqual(bad[4], 2)
 
 if __name__ == "__main__": unittest.main()

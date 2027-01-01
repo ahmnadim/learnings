@@ -369,4 +369,26 @@ k-anonymity||gov||privacy-law|অন্তত k জনের ভিড়ে এ
 GDPR||gov||privacy-law|EU-র ব্যক্তিগত data আইন।|৭২ ঘণ্টায় জানানো
 T-shaped Skill||gov||mastery|সব বিষয়ে ধারণা, একটায় গভীরতা।|Detection-এ গভীর
 Capstone||gov||mastery|শেখা সব একসাথে দেখানোর শেষ কাজ।|৩ VM-এর পাহারা
+Virtual Memory||base||computer-basics|প্রতিটা process-এর নিজের নকল ঠিকানা, যা kernel আসল RAM-এ মেলায়।|এক tab আরেক tab-এর memory দেখে না
+Integer Overflow||vuln||computer-basics|সংখ্যা ঘরে না ধরে ঘুরে ছোট হয়ে যাওয়া।|৪৯০ কোটি হয়ে যায় ৬০ কোটি
+Inode||base||computer-basics|File-এর আসল নম্বর; নাম শুধু তার দিকে আঙুল।|মোছা file খোলা থাকলে পড়া যায়
+SYN Cookie||net||secure-network|খাতায় না লিখে উত্তরের নম্বরেই সই করা তথ্য রাখা।|SYN flood-এ খাতা ভরে না
+Cryptokey Routing||net||secure-network|WireGuard-এ key আর ভেতরের IP একসাথে বাঁধা।|অন্যের IP সাজলে packet বাদ
+Merkle Tree||base||pki|জোড়ায় জোড়ায় hash করে এক মাথায় পৌঁছানো গাছ।|শত কোটির মধ্যে আছে, প্রমাণ ৩০টা hash
+Key Ceremony||gov||pki|সাক্ষী ও script মেনে সবচেয়ে দামি key বানানোর অনুষ্ঠান।|৫ জনের ৩ জন লাগে
+TPM|Trusted Platform Module|def||endpoint-mobile|যন্ত্রের chip; key রাখে, boot-এর hash মনে রাখে।|BitLocker-এর key
+Measured Boot||def||endpoint-mobile|Boot-এর প্রতিটা ধাপের hash লিখে রাখা, পরে প্রমাণের জন্য।|PCR বদলালে recovery key চায়
+Attestation||def||endpoint-mobile|যন্ত্র বা app নিজের অবস্থা সই করে প্রমাণ দেওয়া।|Play Integrity
+Choke Point||id||privileged-access|যে একটা সম্পর্ক কাটলে অনেক আক্রমণ-পথ বন্ধ হয়।|Helpdesk-এর reset ক্ষমতা
+Row-Level Security|RLS|def||api-security|Database নিজেই সারি ধরে কে দেখবে ঠিক করে।|WHERE ভুলে গেলেও tenant আলাদা
+AiTM|Adversary-in-the-Middle|atk||azure-entra|নকল পাতা মাঝখানে বসে MFA-র পরের session চুরি।|Passkey-তে কাজ করে না
+Rule of Three||soc||purple-deception|n বারে একবারও না ফসকালে আসল হার ৩/n পর্যন্ত হতে পারে।|২০ বারে ০ মানে ১৫% পর্যন্ত
+Circuit Breaker||soc||soar|বারবার ব্যর্থ হলে কিছুক্ষণ আর না ডাকা।|৫ ব্যর্থতায় ৫ মিনিট বিরতি
+Critical Path||gov||resilience|নির্ভরতার সবচেয়ে লম্বা শিকল; মোট সময় এটাই ঠিক করে।|Identity, তারপর database, তারপর app
+CUEC|Complementary User Entity Controls|gov||grc|Vendor-এর report-এ গ্রাহকের নিজের করণীয় তালিকা।|“Admin-এ MFA গ্রাহক চালু করবে”
+Operating Effectiveness||gov||grc|Control কাগজে নয়, সময় জুড়ে সত্যি চলেছে কি না।|SOC 2 Type II
+l-diversity||gov||privacy-law|দলের ভেতরে গোপন মানেও ভিন্নতা থাকা।|তিনজনেরই এক রোগ হলে ফাঁস
+Differential Privacy||gov||privacy-law|উত্তরে মাপা গোলমাল, যাতে একজন আছে কি না বোঝা না যায়।|যোগফলে noise
+Spaced Repetition||gov||mastery|ফাঁক বাড়িয়ে বাড়িয়ে মনে করার অনুশীলন।|+১, +৭, +২১, +৬০ দিন
+Calibration||gov||mastery|যত শতাংশ নিশ্চিত বলি, তত শতাংশই ঠিক হওয়া।|৯০% বলে ৬৭% ঠিক
 `.trim().split('\n').map(l => { const [t, f, c, x, ch, d, e] = l.split('|'); return { t, f, c, x: x === 'x', ch, d, e }; });
